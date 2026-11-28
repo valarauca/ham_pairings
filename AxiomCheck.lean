@@ -1187,3 +1187,12 @@ open Pairing PerfectMatching
 #print axioms eight_dvd_card_ham
 #print axioms four_dvd_card_ham_and_ham
 #print axioms even_card_ham_and_ham_and_ham
+#print axioms mem_edgeStar_of_forall_apply_eq_zero
+#print axioms orthogonal_edgeStar
+#print axioms edgeStar_inf_edgeStar_eq_bot
+#print axioms matchingStar_edgeSet_le_span_rowW
+#print axioms le_card_apply_eq_one
+#print axioms le_card_fpForm_eq_one
+#print axioms card_fpForm_rowW_eq_one
+#print axioms exists_eq_rowW_of_card_fpForm_le
+#print axioms card_fpForm_eq_one_eq_iff
