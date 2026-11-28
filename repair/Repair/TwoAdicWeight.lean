@@ -84,7 +84,8 @@ theorem starW_rowW_of_not_hasClosedCycle (R : PerfectMatching V) (A : Finset V)
   funext X
   rw [coe_starW_apply, coe_rowW, H_comm, coe_rowW, H_glue R P A hA hC X, H_comm]
 
-/-- `V ∖ {v, w}` is nonempty once `|V| ≥ 3`. -/
+/-- `V ∖ {v, w}` is nonempty once `|V| ≥ 3`, as `comp_glue_mem_W` (ham_pairings main 253909e)
+requires. -/
 theorem compl_pair_nonempty (hV : 2 < Fintype.card V) (v w : V) :
     (({v, w} : Finset V)ᶜ).Nonempty := by
   refine card_pos.mp ?_
@@ -251,12 +252,14 @@ theorem fpForm_starW_compl_pair {R : PerfectMatching V} {v w : V} (hR : R.mate v
       fpForm_rowW, fpForm_rowW, H_comm P, H_glue R P A hA hCP, H_comm]
   exact LinearMap.congr_fun₂ key f g
 
-/-- `fpForm_starW_compl_pair` for `edgeStarW R v`: `⟨y_e f, y_e g⟩ = ⟨f, (1 + Γ_(v R(v))) g⟩`. -/
+/-- `fpForm_starW_compl_pair` for `edgeStarW R v`: `⟨y_e f, y_e g⟩ = ⟨f, (1 + Γ_(v R(v))) g⟩`
+(`fpForm`, `Γ`, ham-spin c7b3809). -/
 theorem fpForm_edgeStarW (R : PerfectMatching V) (v : V) (hV : 2 < Fintype.card V) (f g : W V) :
     fpForm (edgeStarW R v hV f) (edgeStarW R v hV g) = fpForm f ((1 + Γ v (R.mate v)) g) :=
   fpForm_starW_compl_pair rfl _ f g
 
-/-- `y_e(φ(P)) = 0` if `e = v R(v) ∈ P`, and `y_e(φ(P)) = φ(P/e)` otherwise. -/
+/-- `y_e(φ(P)) = 0` if `e = v R(v) ∈ P`, and `y_e(φ(P)) = φ(P/e)` otherwise, as in
+`results/parity-apps-contra.md` §4.3 (organize-archive d6e5620). -/
 theorem edgeStarW_rowW (R : PerfectMatching V) (v : V) (hV : 2 < Fintype.card V)
     (P : PerfectMatching V) :
     edgeStarW R v hV (rowW P) =
@@ -386,7 +389,8 @@ noncomputable def starQuad (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectM
     QuadraticForm F₂ (W V) :=
   ∑ w ∈ univ.erase v, (q w).comp (edgeStarW (R w) v h3)
 
-/-- `Q̂(u) = Σ_(w ≠ v) q_w(y_vw(u))`. -/
+/-- `Q̂(u) = Σ_(w ≠ v) q_w(y_vw(u))` (`results/parity-apps-contra.md` §4.3, organize-archive
+d6e5620). -/
 theorem starQuad_apply (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatching V)
     (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V))) (u : W V) :
     starQuad h3 v R q u = ∑ w ∈ univ.erase v, q w (edgeStarW (R w) v h3 u) := by
@@ -405,7 +409,8 @@ theorem polar_starQuad (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatch
   rw [← hq w hw, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, map_add]
 
 /-- `polarBilin Q̂ = (m - 1) · fpForm` for `|V| = 2m` and matchings `R_w ∋ vw`, by the
-contraction-sum identity `sum_fpForm_edgeStarW`. -/
+contraction-sum identity `sum_fpForm_edgeStarW`. This is `B̂ = (m - 1)⟨,⟩` of
+`results/parity-apps-contra.md` §4.3 (organize-archive d6e5620). -/
 theorem polarBilin_starQuad {m : ℕ} (hV : Fintype.card V = 2 * m) (h3 : 2 < Fintype.card V)
     (v : V) (R : V → PerfectMatching V) (hR : ∀ w ∈ univ.erase v, (R w).mate v = w)
     (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)))
@@ -416,7 +421,7 @@ theorem polarBilin_starQuad {m : ℕ} (hV : Fintype.card V = 2 * m) (h3 : 2 < Fi
       sum_fpForm_edgeStarW hV h3 v R hR, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul]
 
 /-- `Q̂(φ(P)) = 0` when every `q_w` vanishes on fingerprints, since each `y_vw(φ(P))` is `0` or a
-fingerprint (`edgeStarW_rowW`). -/
+fingerprint (`edgeStarW_rowW`; `results/parity-apps-contra.md` §4.3, organize-archive d6e5620). -/
 theorem starQuad_rowW (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatching V)
     (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)))
     (hq0 : ∀ w ∈ univ.erase v, ∀ X, q w (rowW X) = 0) (P : PerfectMatching V) :
@@ -482,14 +487,15 @@ end StarQuad
 
 section Weight
 
-/-- `|V ∖ {v, R(v)}| = 2(m - 1)` for `|V| = 2m`. -/
+/-- `|V ∖ {v, R(v)}| = 2(m - 1)` for `|V| = 2m`, the size of the star of
+`results/parity-apps-contra.md` §4.1 (organize-archive d6e5620). -/
 theorem card_compl_pair_mate {m : ℕ} (hV : Fintype.card V = 2 * m) (R : PerfectMatching V)
     (v : V) : #(({v, R.mate v} : Finset V)ᶜ) = 2 * (m - 1) := by
   rw [card_compl, card_pair (R.mate_ne v).symm, hV]
   omega
 
-/-- For `|V| = 2m ≥ 2` and `v ∈ V` there are matchings `R_w ∋ vw` for every `w ≠ v`: conjugate one
-matching `P` by `(P(v) w)`. -/
+/-- For `|V| = 2m` and `v ∈ V` there are matchings `R_w ∋ vw` for every `w ≠ v`: conjugate one
+matching `P` (`card_eq_doubleFactorial`, ham-spin c7b3809) by `(P(v) w)`. -/
 theorem exists_mate_eq_family {m : ℕ} (hV : Fintype.card V = 2 * m) (v : V) :
     ∃ R : V → PerfectMatching V, ∀ w ∈ univ.erase v, (R w).mate v = w := by
   have hpos : 0 < Fintype.card (PerfectMatching V) := by
@@ -615,10 +621,11 @@ theorem card_wCongr_apply_eq_one (e : V ≃ V') (u : W V) :
 /-- The `m = 5` base of `results/parity-apps-contra.md` Theorem 4.2 (organize-archive d6e5620),
 carried as a hypothesis: on `W (Fin 10)`, `#{P | u(P) = 1} ≡ 8 Q(u) (mod 16)` with
 `Q = hamQuad 0 1 2` (ham-spin c7b3809). It is an exact computation on all `2^16` vectors in
-`results/parity-apps-factcheck-contra.md` §3 (d6e5620), with no paper proof. By
-`card_modEq_starQuad` and `starQuad_eq_zero_of_odd` it is equivalent to
-`#{x | y_vx(u) ∈ S_30} ≡ Q_5(u) (mod 2)`, with `S_30` the singular non-fingerprints of `W_4`
-(`results/mine-parity-apps.md` item (a), organize-archive 1130fbd). `weightLawFive_iff` : it is
+`results/parity-apps-factcheck-contra.md` §3 (d6e5620), with no paper proof.
+`results/mine-parity-apps.md` item (a) (organize-archive 1130fbd) reduces it, through `Q̂_5 = 0`
+(`starQuad_eq_zero_of_odd`) and the `m = 4` weights (`48` on fingerprints, `56` on other nonzero
+vectors, not in Lean), to `#{x | y_vx(u) ∈ S_30} ≡ Q_5(u) (mod 2)` with `S_30` the singular
+non-fingerprints of `W_4`. `weightLawFive_iff` : it is
 exactly `WeightLaw (Fin 10)`. -/
 def WeightLawFive : Prop :=
   ∀ u : W (Fin 10),
@@ -674,7 +681,7 @@ theorem card_modEq_hamQuad_of_card_eq_twelve (h5 : WeightLawFive) (hV : Fintype.
     (hamQuad_rowW (by omega) v x y) u
 
 /-- `16 ∣ wt` on `W V` for `|V| = 14`, given `WeightLawFive`: the step `6 → 7` with `Q̂ = 0`
-(`sixteen_dvd_card_of_odd`). -/
+(`sixteen_dvd_card_of_odd`; `results/parity-apps-contra.md` §4.3, organize-archive d6e5620). -/
 theorem sixteen_dvd_card_of_card_eq_fourteen (h5 : WeightLawFive) (hV : Fintype.card V = 14)
     (u : W V) : 16 ∣ #{P | (u : PerfectMatching V → F₂) P = 1} :=
   sixteen_dvd_card_of_odd (m := 7) hV (by norm_num) (by decide)
