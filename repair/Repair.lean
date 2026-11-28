@@ -89,3 +89,4 @@ import Repair.TwoAdicWeight
 import Repair.LineGraphAut
 import Repair.Solids
 import Repair.AutCode
+import Repair.AutCodeSix

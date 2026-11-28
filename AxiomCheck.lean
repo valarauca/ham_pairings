@@ -1248,3 +1248,7 @@ open Pairing PerfectMatching
 #print axioms isSolid_matchingStar
 #print axioms exists_eq_ρW_of_card_diffSet_le
 #print axioms forall_exists_rowW_iff
+#print axioms card_diffSet_le_six
+#print axioms exists_eq_matchingStar_of_finrank_eq_four
+#print axioms exists_eq_ρW_of_forall_rowW
+#print axioms forall_exists_rowW_iff_exists_ρW
