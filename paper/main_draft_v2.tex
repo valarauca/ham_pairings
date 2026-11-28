@@ -1,0 +1,1169 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage[colorinlistoftodos,textsize=small]{todonotes}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Zero states and tail repair bounds for the round-robin 1-factorization of K\_2n},pdfauthor={William Cody Laeder},pdfkeywords={perfect matchings, Hamiltonian cycles, round-robin 1-factorization, zero states, covering radius, spin representation}}
+
+\setlength{\emergencystretch}{3em}
+\setlist[enumerate]{label=\textup{(\arabic*)}}
+\setlist{beginpenalty=10000}
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}[equation]{Theorem}
+\newtheorem{lemma}[equation]{Lemma}
+\newtheorem{proposition}[equation]{Proposition}
+\newtheorem{corollary}[equation]{Corollary}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[equation]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[equation]{Remark}
+
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\Fam}{\mathcal{F}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\AGL}{\operatorname{AGL}}
+\newcommand{\PGL}{\operatorname{PGL}}
+\newcommand{\PSL}{\operatorname{PSL}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\GK}{\mathrm{GK}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\cyc}{\operatorname{cyc}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\fE}{\mathfrak{E}}
+\newcommand{\cgen}{c_{\mathrm{gen}}}
+\newcommand{\LT}{\mathrm{LT}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\sq}{{(\mathbb{F}_{11}^\times)}^2}
+\newcommand{\pr}[1]{\langle#1\rangle}
+\newcommand{\gen}[1]{\langle#1\rangle}
+\newcommand{\lean}[1]{{\ttfamily\def\_{\textunderscore}#1}}
+
+\title[Zero states and tail repair for the round-robin factorization]{Zero states and tail repair bounds for the round-robin $1$-factorization of $K_{2n}$}
+
+\author{William Cody Laeder}
+\subjclass[2020]{05C70, 05C45, 05C80, 20B25, 05E30}
+\keywords{perfect matchings, Hamiltonian cycles, round-robin $1$-factorization, zero states, covering radius, spin representation}
+
+\date{28 November 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $\GK_{2n}$ be the round-robin $1$-factorization of $K_{2n}$, with factors $F_t$ for $t\in\nobreak{\Z/(2n-1)}$. A zero state is a perfect matching $P$ such that $P\cup F_t$ is a Hamiltonian cycle for no $t$. Zero states exist exactly when $n\ge6$. At $n=6$ the $22$ zero states are invariant under $\PGL(2,11)$ and split into two $1$-factorizations of $K_{12}$. Fix six vertices $G$. The repair radius $N_n(G)$ is the least $K$ such that every perfect matching of the other $2n-6$ vertices extends to a zero state after at most $K$ of its edges are deleted. For $n\ge6$ we prove $N_n(G)\le\min\{n-3,8\lceil\sqrt{2n-1}\,\rceil\}$, and $N_n(G_0)\ge2$ for $G_0=\{1,\dots,6\}$ when $2n-1$ is prime. For $2n-1$ independent uniform perfect matchings in place of the factors, the repair radius is at least of order $\sqrt n/\log n$ at every $G$ with high probability. We also prove two barriers. Hypotheses that survive every equivariant change of the Hamiltonicity events of size at most $\delta$, with $\delta$ above two explicit thresholds that depend on $K$, cannot by themselves prove a repair radius of at most $K$. If $N_n(G)\le K$, the least of the bottom ratios $\beta_j(n)$, $j<2K+7$, which compare the lower tail of the number of Hamiltonian factors with that of its size-biased version, is at most $C_K n^{-1/(4K+14)}$. The results are formalized in Lean~4, except the inputs listed in Section~\ref{subsec:formal}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A perfect matching of $K_{2n}$ with $n\ge2$ forms a Hamiltonian cycle with exactly $2^{n-1}(n-1)!{}$ other perfect matchings (Lemma~\ref{lem:hamcount}). We ask whether a single $1$-factorization of $K_{2n}$, a partition of its edges into $2n-1$ perfect matchings, contains such a partner for every perfect matching. Kirkman~\cite{Kirkman1847} constructed $1$-factorizations of $K_{2n}$ for every $n$, and we study the round-robin $1$-factorization $\GK_{2n}$. Put $q=2n-1$. A perfect matching is a zero state of $\GK_{2n}$ if its union with every factor splits into at least two cycles. So the question is whether zero states exist and, if they do, how far a perfect matching can be from the nearest one. The fingerprint of a matching is its row in the Hamiltonicity matrix over $\F$. In earlier work~\cite[Thm.~8.8]{PaperI}, it was shown that the fingerprints of the zero states are cut out of the set of all fingerprints by an $\AGL(1,\Z/q)$-invariant subspace of codimension $q$. The codimension alone does not decide whether zero states exist, and it says nothing about where they lie among the $(2n-1)!!{}$ perfect matchings.
+
+We measure their position by local repair. Fix six vertices $G$ and call a perfect matching of the other $2n-6$ vertices a tail. The repair radius $N_n(G)$ is the largest number of edges that must be deleted from a tail before the remaining edges extend to a zero state. We prove that zero states exist exactly when $n\ge6$ and that $1\le N_n(G_0)\le\min\{n-3,8\lceil\sqrt{2n-1}\,\rceil\}$ for $G_0=\{1,\dots,6\}$ and every $n\ge6$, and we bracket the order of growth of $N_n(G_0)$, the main question of this paper.
+
+The repair radius is a covering radius, the largest distance from a tail to the class of zero states. Aw and Ku~\cite{KA10} study the covering radius problem for sets of perfect matchings, and the ball count of Section~\ref{subsec:ball} is the count in the proof of their Theorem~2.3.
+
+At the threshold $n=6$ we determine the set $Z_6$ of zero states of $\GK_{12}$. Its $22$ members are preserved by $\PGL(2,11)$, a larger group than $\Aut(\GK_{12})$, and their fingerprints span the orthogonal complement of the span of the fingerprints of an orbit of Bamberg and Klawuhn~\cite{BK26}. We call this duality the Witt bridge (Theorem~\ref{mthm:threshold}). By Cameron's criterion~\cite[Thm.~2.1]{Cameron75}, $F_s\cup F_t$ is a single cycle exactly when $t-s$ is a unit modulo $q$. So at prime $q$ any two distinct factors form a Hamiltonian cycle, and the tail cut from a single factor closes no cycle with any other factor, which makes it a natural candidate for a tail far from every zero state. For $n\ge6$ with $2n-1$ prime we prove $2\le N_n(G_0)\le\nobreak8\lceil\sqrt{2n-1}\,\rceil$ (Theorems~\ref{mthm:sqrt} and~\ref{mthm:factor}), and this tail is within $5$ edges of a zero state when $2n-1\ge17$ is prime to $105$. For $2n-1$ independent uniform perfect matchings in place of $\GK_{2n}$, the repair radius is at least of order $\sqrt n/\log n$ at every gadget with high probability (Theorem~\ref{mthm:random}). So a proof of $N_n(G)=o(\sqrt n/\log n)$ for $\GK_{2n}$ would have to use structure of $\GK_{2n}$ that typical families lack. Theorem~\ref{mthm:barrier} bars arguments for a bounded repair radius that use only hypotheses surviving small equivariant changes of the events, and it shows that a bounded repair radius is incompatible with bottom ratios at least $n^{-\theta}$, $\theta<1/2$, at every fixed depth. The order of growth of $N_n(G_0)$ remains open.
+
+\subsection{Setup}\label{subsec:setup}
+
+We follow the terminology of~\cite{PaperI}. For $n\ge1$ put $q=2n-1$ and $V_n=(\Z/q)\cup\{\infty\}$, so $|V_n|=2n$. Let $\M(U)$ be the set of perfect matchings of an even set $U$ and $\M_n=\M(V_n)$, of size $(2n-1)!!{}$, and put $(-1)!!=1$. For $P,Q\in\M(U)$ the union $P\cup Q$ is a multigraph whose components are even cycles, a common edge counting as a cycle of length two, and $\kappa(P\cup Q)$ is the number of components. We write $\Ham(P,Q)$ when $\kappa(P\cup Q)=1$ and call $P,Q$ a Hamiltonian pair. For $t\in\Z/q$ the factor $F_t$ pairs $\infty$ with $t$ and each $x\ne t$ with $2t-x$, and $\GK_{2n}={(F_t)}_{t\in\Z/q}$ is the round-robin $1$-factorization, the colouring of $K_{2n}$ derived from the group $\Z/q$ in the sense of Cameron~\cite[\S2]{Cameron75}. For $a\in{(\Z/q)}^\times$ and $b\in\Z/q$ the map $x\mapsto ax+b$, fixing $\infty$, sends $F_c$ to $F_{ac+b}$, and for $n\ge4$ these maps form $\Aut(\GK_{2n})\cong\AGL(1,\Z/q)$~\cite[Thm.~2.2]{Cameron75},~\cite[Thm.~8.2]{PaperI}.
+
+\emph{Contraction.} We use the multi-edge contraction theorem~\cite[Thm.~2.5]{PaperI} in the following form. Let $P,Q\in\M(V)$, let $A\subseteq V$ be nonempty and closed under $P$, and put $P'=P|_{V\setminus A}$. Every component of $Q\cup P'$ is either a path that joins two distinct vertices of $A$ and has its inner vertices outside $A$, or a cycle inside $V\setminus A$, a \emph{closed cycle}. The \emph{exit matching} $Q_A\in\M(A)$ pairs the two ends of each path. For $X\in\M(A)$ let $X\cup P'$ be the matching that agrees with $X$ on $A$ and with $P$ off $A$. If $Q\cup P'$ has a closed cycle, then $\Ham(X\cup P',Q)$ fails for every $X$. Otherwise $\Ham(X\cup P',Q)$ holds if and only if $\Ham(X,Q_A)$.
+
+Let $W_n$ be the row space over $\F$ of the Hamiltonicity matrix $H[P,Q]=[\Ham(P,Q)]$ on $\M_n$, which has dimension $2^{n-1}$~\cite[Thm.~4.4]{PaperI}. Let $\varphi(P)$ be the row of $P$, the fingerprint of $P$, and $\Phi=\varphi(\M_n)$~\cite[\S1.1, \S7.1]{PaperI}. The form $\pr{\varphi(P),\varphi(Q)}=H[P,Q]$ is nondegenerate on $W_n$~\cite[Prop.~7.1]{PaperI}. For a family $\Fam$ of perfect matchings, $R(\Fam)=\Span\varphi(\Fam)$, as in~\cite[\S7.1]{PaperI}.
+
+\begin{definition}\label{def:zero}
+For a family $\Fam={(F_i)}_{i\in I}$ of perfect matchings of $V_n$, a \emph{zero state} of $\Fam$ is a matching $P\in\M_n$ with $\kappa(P\cup F_i)\ge2$ for every $i$. Let $Z(\Fam)$ be the set of zero states, $Z_n=Z(\GK_{2n})$ and $q_n=|Z_n|/(2n-1)!!{}$.
+\end{definition}
+
+By~\cite[Thm.~7.2 and Thm.~8.8]{PaperI}, $\varphi(Z_n)=\Phi\cap R{(\GK_{2n})}^\perp$, where $R(\GK_{2n})$ is $\AGL(1,\Z/q)$-invariant of dimension $2n-1$ for $n\ge4$. At $n=5$ the subspace $R{(\GK_{10})}^\perp$ has dimension $16-9=7$~\cite[Thm.~8.7]{PaperI} and contains no fingerprint, since $Z_5=\emptyset$ (Proposition~\ref{prop:small}).
+
+\emph{Notation.} Throughout, $q=2n-1$, and $q'=2n'-1$ denotes an odd divisor of $q$. The letters $W_n,\varphi,\Phi$ are reserved for the row space of $H$ and the fingerprints, $Z(\Fam)$, $Z_n$ and $q_n$ for zero states, $G$ for a gadget and $T$ for a tail, $\rho$ and $N$ for repair distances and radii (Definition~\ref{def:repair}), $\beta_j(n)$ for the bottom ratios of Section~\ref{subsec:sizebias}, and $l(A,B)=|A\cap B|$ for the number of shared edges in Section~\ref{sec:random}. We write $\Z/q$, never $Z_q$.
+
+\subsection{Tail repair}\label{subsec:repair}
+
+\begin{definition}\label{def:repair}
+A \emph{gadget} is a set $G\subseteq V_n$ with $|G|=6$, and the default gadget is $G_0=\nobreak\{1,\dots,6\}$. A \emph{tail} is a matching $T\in\M(V_n\setminus G)$, with $n-3$ edges. For $P\in\M_n$ let $|T\setminus P|$ be the number of edges of $T$ that are not edges of $P$. For a class $\cZ\subseteq\M_n$ the \emph{repair distance} of a tail with respect to $\cZ$ is
+\[
+\rho_\cZ(T)=\min_{P\in\cZ}|T\setminus P|,
+\]
+with $\min\emptyset=\infty$, and the \emph{repair radius} is $N(\cZ,G)=\max_T\rho_\cZ(T)$. We write $\rho(T)=\rho_{Z_n}(T)$, $N_n(G)=N(Z_n,G)$ and $N(\Fam,G)=N(Z(\Fam),G)$.
+\end{definition}
+
+In particular $N(\emptyset,G)=\infty$. Every tail has $5!!=15$ completions $T\cup R$ with $R\in\M(G)$, and $\rho(T)=0$ exactly when one of them is a zero state. Gadgets of two and four vertices have only $1!!=1$ and $3!!=3$ completions. The statement $N_n(G)\le K$ says that every tail can be completed to a zero state after deleting at most $K$ of its edges.
+
+\begin{remark}\label{rem:gadget}
+For $\cZ\subseteq\M_n$ let $\operatorname{cr}(\cZ)=\max_{M\in\M_n}\min_{P\in\cZ}|M\setminus P|$ be the covering radius of $\cZ$, the quantity that Aw and Ku~\cite{KA10} study for sets of perfect matchings. For every gadget $G$,
+\[
+N(\cZ,G)\le\operatorname{cr}(\cZ)\le N(\cZ,G)+6,
+\]
+and hence $|N_n(G)-N_n(G')|\le6$ for all gadgets $G,G'$. For the first inequality, complete a tail $T$ to some $M\in\M_n$. Then $|T\setminus P|\le|M\setminus P|$ for every $P$, so $\rho_\cZ(T)\le\operatorname{cr}(\cZ)$. For the second, let $M\in\M_n$ and assume $N(\cZ,G)<\infty$. At most six edges of $M$ meet $G$, and the other edges of $M$ form a partial matching of $V_n\setminus G$, which extends to a tail $T$. Some $P\in\cZ$ has $|T\setminus P|\le N(\cZ,G)$, and then $|M\setminus P|\le|T\setminus P|+6$. So the order of growth of $N_n(G)$ is the same for every gadget and equals that of $\operatorname{cr}(Z_n)$. This remark is not formalized.
+\end{remark}
+
+\subsection{Main results}\label{subsec:main}
+
+\begin{mainthm}[Existence threshold, odd-divisor lifting and the $K_{12}$ Witt bridge]\label{mthm:threshold}
+\leavevmode
+\begin{enumerate}
+\item $Z_n=\emptyset$ for $1\le n\le5$, and $Z_n\ne\emptyset$ for every $n\ge6$.
+\item Let $q'=2n'-1$ divide $q=2n-1$ and let $\pi\colon V_n\to V_{n'}$ reduce $\Z/q$ modulo $q'$ and fix $\infty$. Every matching $P\in\M_n$ that is subordinate to a zero state of $\GK_{2n'}$ \textup{(Definition~\ref{def:sub})} is a zero state of $\GK_{2n}$.
+\item $|Z_6|=22$. Identify $V_6$ with the projective line over $\mathbb{F}_{11}$. The setwise stabilizer of $Z_6$ in $\Sym(V_6)$ contains $\PGL(2,11)$, of order $1320$, which strictly contains the automorphism group $\Aut(\GK_{12})\cong\nobreak\AGL(1,11)$. The two orbits $Z_6^+$ and $Z_6^-$ of $\PSL(2,11)$ on $Z_6$ have $11$ matchings each, and each is a $1$-factorization of $K_{12}$.
+\item In $W_6$, of dimension $32$, the span $R(Z_6)$ has dimension $10$ and lies in its orthogonal complement, $R(Z_6)\le\nobreak R{(Z_6)}^\perp$. The span $R(\cO_7)$ of the $22$-element $\AGL(1,11)$-orbit $\cO_7$ of Bamberg and Klawuhn~\cite[Example~5.1]{BK26} has dimension $22$, and $R(Z_6)=R{(\cO_7)}^\perp$, $R(\cO_7)=\nobreak R{(Z_6)}^\perp$ and $R(\GK_{12})\le R(\cO_7)$.
+\end{enumerate}
+\end{mainthm}
+
+\begin{mainthm}[$O(\sqrt n)$ repair upper bound and zero-state density floor]\label{mthm:sqrt}
+For every $n\ge6$ and every gadget $G\subseteq V_n$,
+\[
+N_n(G)\le\min\bigl\{n-3,\,8\lceil\sqrt{2n-1}\,\rceil\bigr\},\qquad (2n-1)!!\le|Z_n|\,{(2n)}^{4\lfloor\sqrt n\rfloor+3}.
+\]
+In particular $q_n\ge{(2n)}^{-(4\lfloor\sqrt n\rfloor+3)}\ge{(2n)}^{-(4\sqrt n+3)}$.
+\end{mainthm}
+
+Let $s_0=n+3$, so that $2s_0\equiv7\pmod q$ and the three edges $\{1,6\},\{2,5\},\{3,4\}$ inside $G_0$ belong to $F_{s_0}$. The \emph{factor tail} is $T(q)=F_{s_0}\setminus\{\{1,6\},\{2,5\},\{3,4\}\}$, a tail for $G_0$.
+
+\begin{mainthm}[Factor-tail constant cap and structural lower bounds]\label{mthm:factor}
+\leavevmode
+\begin{enumerate}
+\item If $q=2n-1\ge17$ and $\gcd(q,105)=1$, then $\rho(T(q))\le5$.
+\item $N_n(G_0)\ge1$ for every $n\ge6$.
+\item $N_n(G_0)\ge2$ for every $n\ge6$ with $q=2n-1$ prime.
+\end{enumerate}
+\end{mainthm}
+
+\begin{mainthm}[Random-family lower bound]\label{mthm:random}
+Let $n\ge100$, let $M=(M_1,\dots,M_{2n-1})$ be uniform on $\M_n^{2n-1}$, and put
+\[
+K_n=\Bigl\lfloor\frac{\sqrt{\pi n}-1-2\log n}{\log(2n)}\Bigr\rfloor-3 .
+\]
+With probability at least $1-n^{-3/2}-(44/25)n^{-2}$, the family $M$ satisfies $Z(M)\ne\emptyset$ and $N(M,G)\ge\nobreak K_n+\nobreak1$ for every gadget $G\subseteq V_n$.
+\end{mainthm}
+
+The repair conclusion is vacuous when $K_n<0$, as at $n=100$, where $K_{100}=-2$, and then the theorem asserts only $Z(M)\ne\emptyset$. Since $K_n\sim\sqrt{\pi n}/\log(2n)$, typical families of $2n-1$ matchings have repair radius at least of order $\sqrt n/\log n$ at every gadget, against the upper bound $O(\sqrt n)$ of Theorem~\ref{mthm:sqrt} for $\GK_{2n}$.
+
+For the last theorem let $X(P)=\#\{t:\Ham(P,F_t)\}$ for $P$ uniform on $\M_n$. Let $\cL_n(j)=\nobreak\mathbb{P}(X\le j)$ be its distribution function, $\cS_n(j)=\sum_{k\le j}k\,\mathbb{P}(X=k)$ its partial mean and $\mu_n=\mathbb{E}X$, and define the \emph{bottom ratios} $\beta_j(n)=\cS_n(j+1)/(\mu_n\cL_n(j))$. Event families, robust hypotheses and the hole family are defined in Section~\ref{subsec:hole}.
+
+\begin{mainthm}[Relativization and size-bias barriers]\label{mthm:barrier}
+\leavevmode
+\begin{enumerate}
+\item \textup{(Relativization.)} Let $G$ be a gadget, $K,K'\ge0$, let $\cZ\subseteq Z_n$ be $\Aut(\GK_{2n})$-invariant and let $T_0$ be a tail with $|T_0\setminus P|>K$ for every $P\in\cZ$. Adjoin to every event of the Hamiltonicity family the zero states outside $\cZ$ that lie in the $\Aut(\GK_{2n})$-orbit of the cylinder $\{P:|T_0\setminus P|\le K\}$, so that they are removed from the zero states. The resulting family is $\Aut(\GK_{2n})$-equivariant, keeps $\cZ$ among its zero states, has repair radius greater than $K$ at $G$, and satisfies every $\delta$-robust hypothesis at profile radius $K'$ once $\delta$ satisfies both
+\begin{align*}
+\delta&\ge\delta_K=|\Aut(\GK_{2n})|\frac{(K+4){(2n)}^{K+3}}{(2n-1)!!},\\
+\delta\,(2n-7)!!&\ge|\Aut(\GK_{2n})|\sum_{j=0}^{K+K'+3}\binom{n-3}{j}(2j-1)!!.
+\end{align*}
+\item \textup{(Fixed depth.)} If $N_n(G)\le K$ for some gadget $G$, then
+\[
+\prod_{j=0}^{2K+6}\beta_j(n)\le\frac{(2K+7)!\,(K+1)\,2^{K+3}\,{(2/\sqrt\pi)}^{2K+7}}{\sqrt n},
+\]
+and there is $C_K>0$, depending only on $K$, with $\min_{0\le j<2K+7}\beta_j(n)\le C_K n^{-1/(4K+14)}$.
+\item \textup{(Growing depth.)} Let $\theta<1/2$. If for every $J$ there are arbitrarily large $n$ with $\beta_j(n)\ge\nobreak n^{-\theta}$ for all $j<J$, then for every $K$ there are arbitrarily large $n$ with $N_n(G)>K$ for every gadget $G$.
+\end{enumerate}
+\end{mainthm}
+
+Part~(1) says that, for $\delta$ above the two thresholds, no derivation of $N_n(G)\le K$ from $\delta$-robust hypotheses stays valid for every equivariant event family that satisfies them. Part~(2) shows that $N_n(G)\le K$ forces the least of the first $2K+7$ bottom ratios to be at most $C_K n^{-1/(4K+14)}$, and part~(3) shows that bottom ratios at least $n^{-\theta}$ at every depth rule out a bounded repair radius. The precise statements are Theorems~\ref{thm:nogo},~\ref{thm:fixed} and~\ref{thm:growing}.
+
+\subsection{Formalization}\label{subsec:formal}
+
+The formal proofs are written in Lean~4~\cite{MU21} with Mathlib~\cite{mathlib20}. They are in the repository \texttt{valarauca/ham\_pairings} (HP) at commit \texttt{dead080}, which builds on the repository \texttt{valarauca/ham-spin} (HS) of~\cite{PaperI}, cited at commit \texttt{cfe1b55}. Appendix~\ref{app:lean} lists the declarations. The two Python scripts named below are in the directory \texttt{paper/scripts} of HP at commit \texttt{ea92e46} and use only the standard library. Every numbered statement of Sections~\ref{sec:threshold} to~\ref{sec:barriers} is formalized except the following.
+\begin{enumerate}
+\item Proposition~\ref{prop:small}, $Z_n=\emptyset$ for $1\le n\le5$, proved by exhaustion with the script \texttt{zero\_states\_small.py}.
+\item In Remark~\ref{rem:orbits}, the count of three orbits, deduced on paper from formalized statements, and the identification of $\cO_7$ with the orbit of~\cite[Example~5.1]{BK26}. The sizes $|\cO_7|=|Z_6|=22$ are formalized.
+\item Remark~\ref{rem:ck}, the identification of the halves $Z_6^\pm$ through~\cite[Thm.~1]{CK93}.
+\item In Theorem~\ref{thm:witt}\textup{(3)}, the codimension $11$ and the equality $\Phi\cap R{(\cO_7)}^\perp=\varphi(Z_6)$, deduced from formalized statements.
+\item In Remark~\ref{rem:thirteen}, the check that one explicit matching is a zero state, which gives $\rho(T(13))\le1$, and the count of $30$ tails. In Remark~\ref{rem:smallradii}, the values of $N_n(G_0)$ for $6\le n\le9$. The count and the values are proved by exhaustion with the script \texttt{repair\_radius\_small.py}.
+\item Theorem~\ref{thm:leveltwo}, the level-two bound $\LT(\varepsilon)$ at $\varepsilon=1/(2(n-1)(n-2))$, which Lean takes as a hypothesis, together with the identification of the range of $E_1$ used in its proof.
+\item Lemmas~\ref{lem:chord},~\ref{lem:segments} and~\ref{lem:cells} in the generality stated, and the spacing and step in Lemma~\ref{lem:hermite}\textup{(4)}. Lean proves the cases that Proposition~\ref{prop:sumcover} and Section~\ref{sec:factor} use.
+\end{enumerate}
+
+\subsection{Organization}
+
+Section~\ref{sec:threshold} proves Theorem~\ref{mthm:threshold}\textup{(1)} and~(2) and the ball count that links $N_n(G)$ to $q_n$. Section~\ref{sec:six} treats $n=6$ and proves Theorem~\ref{mthm:threshold}\textup{(3)} and~(4). Section~\ref{sec:sqrt} proves Theorem~\ref{mthm:sqrt}, Section~\ref{sec:factor} proves Theorem~\ref{mthm:factor}, Section~\ref{sec:random} proves Theorem~\ref{mthm:random} and Section~\ref{sec:barriers} proves Theorem~\ref{mthm:barrier}.
+
+\section{The threshold, odd-divisor covering and ball counting}\label{sec:threshold}
+
+Zero states exist from $n=6$ on and lift along odd divisors of $q$. Both facts come from partial matchings that block every factor. Zero states lift because the preimage of a set closed under two matchings of $V_{n'}$ is closed under the matchings subordinate to them.
+
+\subsection{The threshold \texorpdfstring{$n\ge6$}{n >= 6}}\label{subsec:thresh}
+
+\begin{proposition}\label{prop:small}
+$Z_n=\emptyset$ for $1\le n\le5$.
+\end{proposition}
+
+\begin{proof}
+For $n=1$ the unique matching forms a Hamiltonian pair with itself~\cite[\S1.1]{PaperI}. For $2\le n\le5$ the statement is proved by exhaustion over the $3$, $15$, $105$ and $945$ matchings of $V_n$. The script \texttt{zero\_states\_small.py} in \texttt{paper/scripts} of HP (Section~\ref{subsec:formal}) tests every matching against the $q$ factors, with no symmetry reduction, and finds no zero state. It runs in well under a second and also recovers $|Z_6|=22$.
+\end{proof}
+
+The proof that $Z_n\ne\emptyset$ for $n\ge6$ constructs a partial matching that forces every completion to be a zero state.
+
+\begin{definition}\label{def:blocks}
+Let $A$ be a set of pairwise disjoint edges of $V$ and $Q\in\M(V)$. We say that $A$ \emph{blocks} $Q$ if some nonempty set $C\subseteq V$ is a union of edges of $A$ and is closed under $Q$. We call $A$ \emph{zero-forcing} for a family $\Fam$ if every $P\in\M(V)$ that contains $A$ is a zero state of $\Fam$.
+\end{definition}
+
+If an edge of $A$ lies in $Q$, it is such a set $C$ by itself. In general $C$ is the vertex set of a union of closed alternating cycles of $A\cup Q$.
+
+\begin{lemma}\label{lem:forcing}
+If $A$ leaves at least one vertex uncovered and blocks every member of $\Fam$, then $A$ is zero-forcing for $\Fam$.
+\end{lemma}
+
+\begin{proof}
+Let $P\supseteq A$ and let $F\in\Fam$ with block $C$. Then $C$ is nonempty, closed under $P$ because it is a union of edges of $A\subseteq P$, closed under $F$, and disjoint from the uncovered vertices. So $C$ is a union of components of $P\cup F$ that misses a vertex, and $\kappa(P\cup F)\ge2$. This is case~(i) of the contraction theorem~\cite[Thm.~2.5]{PaperI}, applied to the set of uncovered vertices.
+\end{proof}
+
+\begin{proposition}\label{prop:witness}
+For every $n\ge6$ there is a zero-forcing partial matching of $V_n$ for $\GK_{2n}$ that leaves $\infty$ and $0$ uncovered. Hence $Z_n\ne\emptyset$.
+\begin{enumerate}
+\item For $n=6$ take $A_6=\{\{1,6\},\{2,4\},\{3,7\},\{5,8\},\{9,10\}\}$.
+\item For $n\ge7$ take $A_n=\{\{1,6\},\{2,3\},\{4,5\}\}\cup\{\{2i-1,2i\}:4\le i\le n-1\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+A completion of $A_n$ pairs $\infty$ with $0$. By Lemma~\ref{lem:forcing} it suffices to give, for each $t$, a nonempty union $C$ of edges of $A_n$ that the map $x\mapsto 2t-x$ sends into itself without fixed points. Such a $C$ avoids $t$ and is closed under $F_t$. Let $r\in\{0,\dots,q-1\}$ represent $2t$. Labels are integers in $[1,q-1]$ read modulo $q$.
+
+For $n=6$ the sets are the following.
+\[
+\begin{array}{@{}ll@{\qquad}ll@{}}
+r & C & r & C\\
+\midrule
+0 & \{1,\dots,10\} & 6 & \{2,4\}\\
+1 & \{2,3,4,5,7,8,9,10\} & 7 & \{1,6\}\\
+2 & \{5,8\} & 8 & \{9,10\}\\
+3 & \{1,2,4,5,6,8,9,10\} & 9 & \{1,\dots,8\}\\
+4 & \{1,3,5,6,7,8,9,10\} & 10 & \{3,7\}\\
+5 & \{1,2,3,4,6,7,9,10\} & &
+\end{array}
+\]
+Each is a union of edges of $A_6$ that pairs up with sum $r$ or $r+11$.
+
+For $n\ge7$ take
+\begin{itemize}
+\item $C=\{1,\dots,2n-2\}$ if $r=0$,
+\item $C=\{1,\dots,r-1\}$ if $r$ is odd and $7\le r\le 2n-3$,
+\item $C=\{r+1,\dots,2n-2\}$ if $r$ is even and $6\le r\le 2n-4$,
+\item $C=\{2,3,2n-3,2n-2\}$, $\{7,8,2n-7,2n-6\}$, $\{4,5,2n-3,2n-2\}$, $\{7,8,2n-5,2n-4\}$, $\{2,3\}$ or $\{2,3,2n-5,2n-4\}$ if $r=1,2,3,4,5$ or $2n-2$.
+\end{itemize}
+Each set is a union of edges of $A_n$. In the first three cases $x\mapsto r-x$ or $x\mapsto r+q-x$ maps the interval onto itself, and there is no fixed point, since a fixed point $x$ would satisfy $x\equiv0$ when $r=0$, $2x=r$ with $r$ odd, or $2x=r+q$ with $r+q$ odd. In the last case the labels pair up with sum $r$ or $r+q$, for instance $2+(2n-2)=3+(2n-3)=q+1$ when $r=1$.
+\end{proof}
+
+Propositions~\ref{prop:small} and~\ref{prop:witness} prove Theorem~\ref{mthm:threshold}\textup{(1)}.
+
+\subsection{Odd-divisor covering}\label{subsec:cover}
+
+Let $q'=2n'-1$ divide $q=2n-1$ and let $\pi\colon V_n\to V_{n'}$ be reduction modulo $q'$ with $\pi(\infty)=\infty$. Each finite fiber of $\pi$ has $q/q'$ points.
+
+\begin{definition}\label{def:sub}
+A matching $P\in\M_n$ is \emph{subordinate} to $P'\in\M_{n'}$ if $\pi(P(v))\in\{P'(\pi(v)),\pi(v)\}$ for every $v\in V_n$, that is, every edge of $P$ projects to an edge of $P'$ or lies in one fiber of $\pi$.
+\end{definition}
+
+The factor $F_t$ of $V_n$ is subordinate to $F_{t'}$ with $t'=t\bmod q'$. The edge $\{x,2t-x\}$ projects to $\{\pi x,2t'-\pi x\}$, and when $\pi x=t'$ it lies in the fiber over $t'$.
+
+\begin{lemma}\label{lem:pullback}
+If $S'\subseteq V_{n'}$ is closed under $P'$ and $F_{t'}$, then $\pi^{-1}(S')$ is closed under every $P$ subordinate to $P'$ and under $F_t$ for every $t\equiv t'\pmod{q'}$.
+\end{lemma}
+
+\begin{proof}
+If $\pi(v)\in S'$, then $\pi(P(v))$ is $P'(\pi v)$ or $\pi v$, both in $S'$. The same holds for $F_t$, which is subordinate to $F_{t'}$.
+\end{proof}
+
+\begin{theorem}\label{thm:cover}
+Let $P$ be subordinate to $P'$.
+\begin{enumerate}
+\item If $\Ham(P,F_t)$, then $\Ham(P',F_{t\bmod q'})$.
+\item $X_n(P)\le(q/q')X_{n'}(P')$, where $X_n(P)=\#\{t\in\Z/q:\Ham(P,F_t)\}$.
+\item If $s,t\in\Z/q$ and $\Ham(F_s,F_t)$, then $t-s\in{(\Z/q)}^\times$.
+\item If $P'\in Z_{n'}$, then $P\in Z_n$.
+\item Let $A'$ and $A$ be partial matchings of $V_{n'}$ and $V_n$ such that every vertex over a vertex covered by $A'$ is covered by an edge of $A$ that projects to an edge of $A'$ or into one fiber. If $A'$ blocks $F_{t'}$, then $A$ blocks $F_t$ for every $t\equiv t'\pmod{q'}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) If $\Ham(P',F_{t'})$ fails, some nonempty proper set $S'$ is closed under $P'$ and $F_{t'}$, namely the vertex set of one component. Since $\pi$ is onto, $\pi^{-1}(S')$ is nonempty and proper, and it is closed under $P$ and $F_t$ by Lemma~\ref{lem:pullback}. So $\Ham(P,F_t)$ fails. (2) follows from (1), since each $t'$ has $q/q'$ preimages. (3) Put $d=\gcd(t-s,q)$ and suppose $d>1$. Then $d\ge3$, $F_s$ is subordinate to $F_{s\bmod d}$, and $t\equiv s\pmod d$, so (1) gives $\Ham(F_{s\bmod d},F_{s\bmod d})$ on $V_{(d+1)/2}$, which has at least four vertices. A matching on at least four vertices is not a Hamiltonian pair with itself. (4) is (1) for every $t$. (5) If $C'$ is a block of $A'$ for $F_{t'}$, then $\pi^{-1}(C')$ is a union of edges of $A$ and is closed under $F_t$ by the argument of Lemma~\ref{lem:pullback}.
+\end{proof}
+
+Part~(3) is the \emph{only if} half of Cameron's criterion~\cite[Thm.~2.1]{Cameron75}, by which $F_s\cup F_t$ is a single cycle exactly when $t-s$ is a unit. Part~(1) is an analogue for matchings of the Factor Group Lemma for Cayley graphs~\cite[\S2.2]{WG84}. Theorem~\ref{mthm:threshold}\textup{(2)} is part~(4).
+
+\begin{remark}\label{rem:notmono}
+Theorem~\ref{thm:cover}\textup{(4)} lifts zero states from $q'$ to $q$, but lower bounds on the repair distance do not lift with them. A tail $T$ lying over a tail $T'$ can have $\rho(T)<\rho(T')$. Take $n'=6$, $n=17$, so $q'=11$ divides $q=33$, and the gadget $G_0$. The tail $T'=\{\{0,8\},\{7,9\},\{10,\infty\}\}$ of $V_6\setminus G_0$ has $\rho(T')=2$. The tail
+\begin{multline*}
+T=\{\{0,8\},\{11,19\},\{22,30\},\{7,9\},\{18,20\},\{29,31\},\{10,\infty\},\{21,32\},\\
+\{12,13\},\{23,24\},\{14,16\},\{25,27\},\{15,17\},\{26,28\}\}
+\end{multline*}
+of $V_{17}\setminus G_0$ is the restriction of a matching subordinate to $T'\cup\{\{1,2\},\{3,5\},\{4,6\}\}$, with no edge inside a fiber except over $10$, and $T\cup\{\{1,3\},\{2,4\},\{5,6\}\}$ is a zero state, so $\rho(T)=0$. This zero state is subordinate to no matching of $V_6$, since its edges $\{1,3\}$ and $\{12,13\}$ would force $P'(1)=3$ and $P'(1)=2$. The bound $\rho(T')\ge2$ is formally verified by checking, for each of the three edges $e$ of $T'$, the $105$ matchings of the eight points of $G_0\cup e$, $315$ matchings in all. The bound $\rho(T')\le2$ and the zero state at $n=17$ are formally verified by checking explicit matchings (Appendix~\ref{app:lean}).
+\end{remark}
+
+\subsection{Ball counting}\label{subsec:ball}
+
+\begin{lemma}\label{lem:ball}
+Let $P\in\M(V)$ and $U\subseteq V$ with $|U|=2k$. For every $K\ge0$ at most $\sum_{j=0}^K\binom kj(2j-1)!!{}$ matchings $T\in\M(U)$ satisfy $|T\setminus P|\le K$, and if $k\le n$ with $n\ge1$, then
+\[
+\sum_{j=0}^K\binom kj(2j-1)!!\le(K+1){(2n)}^K.
+\]
+\end{lemma}
+
+\begin{proof}
+Choose $P'\in\M(U)$ that contains every edge of $P$ with both ends in $U$. Let $U_0$ be the set of vertices of $U$ at which $T$ and $P'$ differ. A vertex of $U_0$ is one at which $T$ and $P$ differ, and these are the $2|T\setminus P|\le2K$ ends of the edges of $T\setminus P$. The set $U_0$ is closed under $P'$, so it is a union of $j\le K$ edges of $P'$, chosen in at most $\binom kj$ ways, and $T$ agrees with $P'$ off $U_0$, so $T$ is determined by its restriction to $U_0$, one of $(2j-1)!!{}$ matchings. For the second claim, $\binom kj(2j-1)!!\le k^j/j!\cdot2^j j!\le{(2n)}^j\le{(2n)}^K$.
+\end{proof}
+
+This is the count in the proof of~\cite[Thm.~2.3]{KA10}, adapted to tails.
+
+\begin{theorem}\label{thm:ballcount}
+Let $\cZ\subseteq\M_n$, $n\ge3$, and let $G$ be a gadget. If every tail $T$ satisfies $|T\setminus P|\le K$ for some $P\in\cZ$, then
+\[
+(2n-7)!!\le|\cZ|\sum_{j=0}^K\binom{n-3}{j}(2j-1)!!\le|\cZ|(K+1){(2n)}^K,
+\]
+and therefore
+\[
+\frac{|\cZ|}{(2n-1)!!}\ge\frac{1}{(2n-1)(2n-3)(2n-5)(K+1){(2n)}^K}.
+\]
+\end{theorem}
+
+\begin{proof}
+There are $(2n-7)!!{}$ tails, and each lies within $K$ of a member of $\cZ$. By Lemma~\ref{lem:ball} with $U=V_n\setminus G$ and $k=n-3$, each member accounts for at most $\sum_{j=0}^K\binom{n-3}{j}(2j-1)!!{}$ of them. The density form uses $(2n-1)!!=(2n-1)(2n-3)(2n-5)(2n-7)!!{}$.
+\end{proof}
+
+With $\cZ=Z_n$ this says that $N_n(G)\le K$ forces $q_n\ge1/((2n-1)(2n-3)(2n-5)(K+1){(2n)}^K)$. With $\cZ=Z(\Fam)$ it gives the same bound for any family. Since $(2n-1)(2n-3)(2n-5)\le{(2n)}^3$,
+\begin{equation}\label{eq:familyball}
+N(\Fam,G)\le K\implies(2n-1)!!\le|Z(\Fam)|\,(K+1){(2n)}^{K+3}.
+\end{equation}
+
+\section{The exceptional order \texorpdfstring{$n=6$}{n = 6}}\label{sec:six}
+
+This section determines $Z_6$, its symmetries, and its fingerprint span. The $22$ zero states form one $\AGL(1,11)$-orbit, $\PGL(2,11)$ preserves it, and $\PSL(2,11)$ splits it into two $1$-factorizations of $K_{12}$. In $W_6$ the spans of $Z_6$ and of the orbit $\cO_7$ of Bamberg and Klawuhn are each the orthogonal complement of the other.
+
+\subsection{The census and the projective symmetry}\label{subsec:census}
+
+Identify $V_6=\mathbb{F}_{11}\cup\{\infty\}$ with the projective line over $\mathbb{F}_{11}$. The nonzero squares are $\sq=\{1,3,4,5,9\}$. For a nonsquare $c$ let
+\[
+P_c=\{\{0,\infty\}\}\cup\{\{x,cx\}:x\in\sq\},
+\]
+a perfect matching because $x\mapsto cx$ maps $\sq$ onto the nonsquares. Let $\cO_c$ be its $\AGL(1,11)$-orbit.
+
+\begin{proposition}\label{prop:census}
+$|Z_6|=22$. The zero states of $\GK_{12}$ are the $11$ translates of $P_2$ and the $11$ translates of $P_6=-P_2$, so $Z_6=\cO_2$.
+\end{proposition}
+
+\begin{proof}
+Translations preserve $Z_6$, so every zero state is a translate of one that pairs $\infty$ with $0$. An exhaustive search over the $9!!=945$ matchings that pair $\infty$ with $0$ finds exactly two zero states, $P_2$ and $P_6$. The multiplier $x\mapsto-x$ exchanges $P_2$ and $P_6$, so the translates of $P_2$ and $P_6$ form the orbit $\cO_2$, and they are $22$ distinct matchings.
+\end{proof}
+
+\begin{remark}\label{rem:orbits}
+A nonsquare multiplier maps $P_c$ to $P_{c^{-1}}$, so $\cO_c=\cO_{c^{-1}}$, and the five nonsquares $2,6,7,8,10$ give three orbits. The orbit $\cO_{10}=\cO_{-1}$ is $\GK_{12}$ itself, of size $11$, since $P_{-1}=\nobreak F_0$. The orbit $\cO_7=\cO_8$ has size $22$, and the orbit $\cO_2=\cO_6=Z_6$ has size $22$. The sizes $|\cO_7|=\nobreak22$ and $|Z_6|=\nobreak22$ are formalized, and the count of exactly three orbits is deduced from them on paper. The size $11$ separates $\cO_{10}$ from the other two orbits, and $\cO_7$ is disjoint from $Z_6$, as shown at the end of this remark. Bamberg and Klawuhn~\cite[Example~5.1]{BK26} take the union of the orbits of $P_{-1}$ and $P_7$ as their $(4,2)$-factorization of $K_{12}$, a set of perfect matchings such that every partition of the twelve points into a set of eight and a set of four is refined by the same number of its matchings~\cite[Def.~4.1]{BK26}. So $\cO_7$ is the $22$-element orbit of that example. Square multipliers fix $P_7$, so $\cO_7$ is the set of translates of $P_7$ and of $P_8$. It is disjoint from $Z_6$ by Proposition~\ref{prop:census}, since $P_7$ and $P_8$ pair $\infty$ with $0$ and pair $1$ with $7$ and with $8$, while the only matchings of $Z_6$ that pair $\infty$ with $0$ are $P_2$ and $P_6$, which pair $1$ with $2$ and with $6$.
+\end{remark}
+
+Consider the Möbius maps
+\[
+\tau(x)=x+1,\qquad \iota(x)=-1/x,\qquad d_2(x)=2x
+\]
+of $V_6$, with the usual conventions at $\infty$. Here $\tau$ and $d_2$ fix $\infty$, $\iota$ exchanges $0$ and $\infty$, and $2$ is not a square modulo $11$.
+
+\begin{proposition}\label{prop:halves}
+Let $Z_6^+$ be the set of translates of $P_2$ and $Z_6^-=Z_6\setminus Z_6^+$, the set of translates of $P_6$.
+\begin{enumerate}
+\item $\tau$ and $\iota$ map each of $Z_6^+$ and $Z_6^-$ onto itself, so $Z_6^+$ and $Z_6^-$ are the two orbits of the group $\gen{\tau,\iota}$ on $Z_6$, with $11$ matchings each.
+\item Two distinct matchings in the same half share no edge.
+\item Every edge of $K_{12}$ lies in a matching of $Z_6^+$ and in a matching of $Z_6^-$.
+\item $d_2$ exchanges $Z_6^+$ and $Z_6^-$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:census}, $Z_6^+$ and $Z_6^-$ partition $Z_6$ into two sets of $11$. That $\tau$ and $\iota$ map each half onto itself is a finite check on the $22$ matchings of $Z_6$, so $\gen{\tau,\iota}$ preserves both halves, and the powers of $\tau$ act transitively on each. Parts (2) to (4) are finite checks on the $22$ matchings.
+\end{proof}
+
+\begin{theorem}\label{thm:pgl}
+\leavevmode
+\begin{enumerate}
+\item $\iota\notin\Aut(\GK_{12})$.
+\item The group $\gen{\tau,\iota}$ consists of the Möbius maps $x\mapsto(ax+b)/(cx+d)$ with $ad-bc=1$. It is $\PSL(2,11)$ and has order $660$.
+\item The group $\gen{\tau,\iota,d_2}$ consists of all invertible Möbius maps. It is $\PGL(2,11)$ and has order $1320$.
+\item $\tau$, $\iota$ and $d_2$ map $Z_6$ to itself, so $\PGL(2,11)$ lies in the setwise stabilizer of $Z_6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Every automorphism of $\GK_{12}$ fixes $\infty$~\cite[Thm.~8.2(i)]{PaperI}, and $\iota$ does not. (2), (3) Composition of Möbius maps is multiplication of their matrices up to scalars, so every element of $\gen{\tau,\iota}$ has a matrix of determinant $1$ and every element of $\gen{\tau,\iota,d_2}$ an invertible matrix. Normalizing the matrices gives at most $660$ and $1320$ distinct maps, which bounds the two orders. The group $\gen{\tau,\iota}$ is transitive on the $12$ points, $\tau$ has order $11$ and $\iota\tau^3$ has order $5$, so $660$ divides $|\gen{\tau,\iota}|$, and $|\gen{\tau,\iota}|=660$. Then $660$ divides $|\gen{\tau,\iota,d_2}|\le1320$, and $d_2\notin\gen{\tau,\iota}$ because $d_2$ exchanges the two orbits of $\gen{\tau,\iota}$ on $Z_6$ (Proposition~\ref{prop:halves}), so $|\gen{\tau,\iota,d_2}|=1320$. (4) is Proposition~\ref{prop:halves}\textup{(1)} and~(4).
+\end{proof}
+
+By Proposition~\ref{prop:halves} and Theorem~\ref{thm:pgl}\textup{(2)}, each half is a $1$-factorization of $K_{12}$ on which $\PSL(2,11)$ acts.
+
+\begin{remark}\label{rem:ck}
+Since $\PSL(2,11)$ acts doubly transitively on the $12$ points as a group of automorphisms of each half, the theorem of Cameron and Korchmáros~\cite[Thm.~1]{CK93} identifies each half with the sporadic doubly transitive $1$-factorization of $K_{12}$, whose full automorphism group is $\PSL(2,11)$. This identification is not formalized.
+\end{remark}
+
+Propositions~\ref{prop:census} and~\ref{prop:halves} and Theorem~\ref{thm:pgl} prove Theorem~\ref{mthm:threshold}\textup{(3)}.
+
+\subsection{The Witt bridge in \texorpdfstring{$W_6$}{W6}}\label{subsec:witt}
+
+By~\cite[Thm.~4.4, Thm.~7.9 and Thm.~7.10]{PaperI}, $W_6$ has dimension $2^5=32$ and carries a quadratic form of plus type with polar form $\pr{\,,}$ and Witt index $16$. We call the duality $R(Z_6)=R{(\cO_7)}^\perp$ of the next theorem the Witt bridge.
+
+\begin{theorem}\label{thm:witt}
+\leavevmode
+\begin{enumerate}
+\item $\dim R(Z_6)=10$ and $R(Z_6)\le\nobreak R{(Z_6)}^\perp$.
+\item $\dim R(\cO_7)=22$, so the $22$ fingerprints of $\cO_7$ are linearly independent. Moreover $R(\cO_7)=\nobreak R{(Z_6)}^\perp$ and $R(Z_6)=R{(\cO_7)}^\perp$.
+\item $R(\GK_{12})\le R(\cO_7)$. So the $11$-dimensional span $R(\GK_{12})$ has codimension $11$ in $R(\cO_7)$, and $\Phi\cap R{(\GK_{12})}^\perp=\Phi\cap R{(\cO_7)}^\perp=\varphi(Z_6)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every pairing $H[P,Q]$ with $P$ and $Q$ in translation orbits reduces, by $H[P+k,Q+s]=H[P,Q+(s-k)]$ and $H[-P,Q+j]=H[P,-Q-j]$, to a pairing with $P\in\{P_2,P_7\}$, which is read off the alternating walk of $P\cup Q$ from $\infty$. These walks give $H[P_2,Q]=0$ for every $Q\in \cO_7\cup Z_6$, so $H[Z_6,\cO_7]=0$ and $H[Z_6,Z_6]=0$. Hence $R(Z_6)\le R{(\cO_7)}^\perp$, $R(\cO_7)\le R{(Z_6)}^\perp$ and $R(Z_6)\le\nobreak R{(Z_6)}^\perp$, the last because no two zero states of $\GK_{12}$ form a Hamiltonian pair.
+
+For the dimensions, let $Y=\{\{0,7\},\{1,4\},\{2,3\},\{5,10\},\{6,9\},\{8,\infty\}\}$. The $10\times10$ block ${(H[P_2+i,Y+l])}_{0\le i,l<10}$ is invertible over $\F$, a finite computation, so the vectors $\varphi(P_2+i)$ have independent images under pairing with the $\varphi(Y+l)$, and $\dim R(Z_6)\ge10$. The $22\times22$ block-circulant matrix $(H[P_c+s,\pm Y+t])$ with $c\in\{7,8\}$ is invertible over $\F$, a finite computation, so $\dim R(\cO_7)\ge22$. The form is nondegenerate on $W_6$~\cite[Prop.~7.1]{PaperI}, so $\dim U+\dim U^\perp=32$ for every subspace $U$. Hence $\dim R{(\cO_7)}^\perp\le10\le\dim R(Z_6)$ and $\dim R{(Z_6)}^\perp\le22\le\dim R(\cO_7)$. With $R(Z_6)\le R{(\cO_7)}^\perp$ the first chain gives $R(Z_6)=R{(\cO_7)}^\perp$ and $\dim R(Z_6)=10$, and with $R(\cO_7)\le R{(Z_6)}^\perp$ the second gives $R(\cO_7)=\nobreak R{(Z_6)}^\perp$ and $\dim R(\cO_7)=22$.
+
+For (3), every zero state is orthogonal to every factor, so $R(\GK_{12})\le R{(Z_6)}^\perp=R(\cO_7)$, and $\dim R(\GK_{12})=11$ by~\cite[Thm.~8.7]{PaperI}. If $\varphi(P)\in R{(\cO_7)}^\perp=R(Z_6)$, then $\varphi(P)\in R{(\GK_{12})}^\perp$, so $P\in Z_6$ by~\cite[Thm.~8.8(ii)]{PaperI}. Conversely $\varphi(Z_6)\subseteq R(Z_6)=R{(\cO_7)}^\perp$.
+\end{proof}
+
+This proves Theorem~\ref{mthm:threshold}\textup{(4)}.
+
+\section{Sum-cover cores and the square-root bound}\label{sec:sqrt}
+
+We call a partial matching that blocks every factor and leaves a vertex uncovered a \emph{core}. A core forces every completion to be a zero state (Lemma~\ref{lem:forcing}), and surgery along a core moves any tail to a zero state at a cost of twice the core size (Lemma~\ref{lem:surgery}). So $N_n(G)=O(\sqrt n)$ follows from a core of size $O(\sqrt q)$, which we build from an almost complete sum cover of $\Z/q$. Counting the completions of a smaller partial matching that leaves two factors open, a \emph{near-core}, gives the density floor of Theorem~\ref{mthm:sqrt}.
+
+\subsection{Greedy completion and tail surgery}\label{subsec:surgery}
+
+\begin{lemma}\label{lem:greedy}
+Let $A_0$ be a partial matching of $V$, $|V|=2n$, let $\Fam={(F_t)}_{t\in I}$ be a family of perfect matchings and let $U\subseteq I$ with $4(|A_0|+|U|)\le2n+3$. Then some partial matching $A\supseteq A_0$ with $|A|\le|A_0|+|U|$ blocks $F_t$ for every $t\in U$.
+\end{lemma}
+
+\begin{proof}
+Add one edge for each $t\in U$ in turn. Before each step the current $A$ has fewer than $|A_0|+|U|$ edges, so $4|A|<2n$, and $A$ covers $2|A|<n$ vertices. Each covered vertex meets one edge of $F_t$, so fewer than $n$ of the $n$ edges of $F_t$ meet a covered vertex, and some edge of $F_t$ avoids them. Adding it to $A$ blocks $F_t$ by a doubled edge.
+\end{proof}
+
+\begin{lemma}\label{lem:surgery}
+Let $A$ be a partial matching of $V_n$ that is zero-forcing for $\Fam$, and let $T$ be a partial matching of $V_n$, for instance a tail for any gadget. Then some zero state $P$ of $\Fam$ satisfies $|T\setminus P|\le2|A|$.
+\end{lemma}
+
+\begin{proof}
+Keep the edges of $T$ that avoid the $2|A|$ vertices covered by $A$, add $A$ and complete arbitrarily. The result contains $A$, so it is a zero state. An edge of $T$ that it misses meets a vertex covered by $A$, and each such vertex lies on at most one edge of $T$.
+\end{proof}
+
+\subsection{The sum-cover core}\label{subsec:sumcover}
+
+Disjoint chords centered at $b$ and $b'$ block $F_t$ when $b+b'\equiv2t$ (Lemma~\ref{lem:chord}), so a set of centers whose pairwise sums cover $\Z/q$ blocks every factor. The chords must be disjoint. This forces us to drop two centers, and the factors left open are blocked greedily (Lemma~\ref{lem:greedy}).
+
+For $\delta\in\Z/q$ with $2\delta\ne0$ and $b\in\Z/q$ put $e_b=\{b-\delta,b+\delta\}$.
+
+\begin{lemma}\label{lem:chord}
+Let $e_b$ and $e_{b'}$ be equal or disjoint. If $b+b'\equiv2t\pmod q$, then $e_b\cup e_{b'}$ is closed under $F_t$. So a partial matching that contains $e_b$ and $e_{b'}$ blocks $F_t$.
+\end{lemma}
+
+\begin{proof}
+The vertex $t$ does not lie in $e_b\cup e_{b'}$. If $t=b\pm\delta$, then $b'=2t-b=b\pm2\delta$ and $e_{b'}$ contains $b\pm\delta$, so the chords are not disjoint, and they are not equal because $q$ is odd and $2\delta\ne0$. The case $t\in e_{b'}$ is symmetric. So $F_t$ maps $b\mp\delta$ to $2t-b\pm\delta=b'\pm\delta$. If $b=b'$ then $e_b\in F_t$, and otherwise $e_b\cup e_{b'}$ carries a $4$-cycle of $\{e_b,e_{b'}\}\cup F_t$.
+\end{proof}
+
+Let $q\ge257$ and put $L=\lceil\sqrt q\,\rceil$ and $J=\lfloor(q-1)/L\rfloor$. Choose $c\in\{1,2\}$ with $c\not\equiv q\pmod L$, put $h=L+c$ and $\delta=h/2\in\Z/q$, and let $w=(q-h)\bmod L$. The \emph{fine centers} are $\{0,\dots,L-1\}\setminus\{L-c,L-w\}$ and the \emph{coarse centers} are $L,2L,\dots,JL$. Let $B$ be the set of chords $e_b$ over all centers $b$.
+
+\begin{proposition}\label{prop:sumcover}
+Let $q=2n-1\ge257$.
+\begin{enumerate}
+\item No two centers differ by $\pm h$ modulo $q$, so the chords in $B$ are pairwise disjoint.
+\item For every $t$, either $2t$ is a sum of two centers modulo $q$, or $2t\equiv a+jL$ with $a\in\nobreak{\{L-c,L-w\}}$ and $0\le j\le J$. The second case contains at most $2(J+1)$ values of $t$, the \emph{open factors}.
+\item $|B|$ plus the number of open factors is at most $4L-3$.
+\item Some partial matching $A\supseteq B$ with $|A|\le4\lceil\sqrt q\,\rceil-3<n$ blocks every $F_t$, and $A$ is zero-forcing for $\GK_{2n}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The centers are distinct integers in $[0,q-1]$, so two of them differ by $\pm h$ modulo $q$ only if their difference is $h$ or $q-h$ in absolute value. Since $c\not\equiv q\pmod L$, we have $q-h\equiv q-c\not\equiv0$, so $w\ne0$, and $h\equiv c\not\equiv0\pmod L$. Two fine centers differ by less than $L<h$, and $q-h>L$. Two coarse centers differ by a multiple of $L$, while $h$ and $q-h$ are not multiples of $L$. A fine center $a$ and a coarse center $jL>a$ with $jL-a=h$ give $a\equiv-c\pmod L$, so $a=L-c$, and with $jL-a=q-h$ they give $a\equiv-(q-h)\pmod L$, so $a=L-w$. Both are removed. Two chords $e_b,e_{b'}$ meet only if $b-b'\in\{0,\pm2\delta\}=\{0,\pm h\}$, so the chords of distinct centers are disjoint. (2) Write the representative of $2t$ in $[0,q-1]$ as $a+jL$ with $0\le a<L$ and $0\le j\le J$. The center $0$ is kept, because $L-c\ge1$ and $L-w\ge1$. If $a$ is kept, $a+jL$ is the sum of the fine center $a$ and either $0$ or the coarse center $jL$. (3) Let $S_0=\{L-c,L-w\}$, so $|S_0|\le2$. There are $L-|S_0|$ fine and $J$ coarse centers, and by (2) at most $|S_0|(J+1)$ open factors. The total is at most $L+J+|S_0|J\le L+3J\le4L-3$, since $J\le(q-1)/L<L$. (4) Apply Lemma~\ref{lem:greedy} to $A_0=B$ and the open factors. The condition $4(4L-3)\le2n+3=q+4$ holds since $16\lceil\sqrt q\,\rceil\le16\sqrt q+16\le q+16$ for $q\ge256$. The chords block every other factor by (1), (2) and Lemma~\ref{lem:chord}. Since $|A|<n$, $A$ leaves a vertex uncovered, and Lemma~\ref{lem:forcing} applies.
+\end{proof}
+
+The kept centers form an additive $2$-basis of Rohrbach type with two elements removed. Sum covers of finite abelian groups are studied by Graham and Sloane~\cite{GS80} and Haanpää~\cite{Haanpaa04}.
+
+\begin{theorem}\label{thm:sqrt}
+For every $n\ge6$ and every gadget $G$, $N_n(G)\le\min\{n-3,8\lceil\sqrt{2n-1}\,\rceil\}$.
+\end{theorem}
+
+\begin{proof}
+A tail has $n-3$ edges and $Z_n\ne\emptyset$ by Proposition~\ref{prop:witness}, so $N_n(G)\le n-3$. For $6\le n\le128$ this is at most $8\lceil\sqrt{2n-1}\,\rceil$, since ${(n-3)}^2\le64(2n-1)$ for $n\le133$. For $n\ge129$, Proposition~\ref{prop:sumcover}\textup{(4)} and Lemma~\ref{lem:surgery} give $\rho(T)\le2|A|\le8\lceil\sqrt q\,\rceil-6$ for every tail.
+\end{proof}
+
+\begin{corollary}\label{cor:weakdensity}
+For every $n\ge6$, $(2n-1)!!\le|Z_n|{(2n)}^{8\lceil\sqrt{2n-1}\rceil+4}$, so $q_n\ge{(2n)}^{-(8\lceil\sqrt{2n-1}\rceil+4)}$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:sqrt} gives $N_n(G)\le K$ with $K=\min\{n-3,8\lceil\sqrt q\,\rceil\}$. Apply Theorem~\ref{thm:ballcount}. Each of $2n-1$, $2n-3$, $2n-5$ and $K+1\le n-2$ is at most $2n$, and ${(2n)}^K\le{(2n)}^{8\lceil\sqrt q\rceil}$.
+\end{proof}
+
+\subsection{The near-core and the density floor}\label{subsec:nearcore}
+
+Corollary~\ref{cor:weakdensity} pays twice, once for the factor $2$ in Lemma~\ref{lem:surgery} and once for the open factors. Counting the completions of a near-core removes both losses.
+
+\begin{lemma}\label{lem:hamcount}
+Let $|U|=2r$ with $r\ge1$ and $Q\in\M(U)$. Exactly $2^{r-1}(r-1)!{}$ matchings $Y\in\M(U)$ satisfy $\Ham(Y,Q)$.
+\end{lemma}
+
+\begin{proof}
+For $r=1$ there is one matching. For $r\ge2$ fix $u\in U$. If $Y(u)=Q(u)$ the edge is a component of $Y\cup Q$, so $Y$ is not counted. For each of the $2r-2$ other partners $x$, contracting the edge $\{u,x\}$ of $Y$ in the sense of~\cite[\S1.1]{PaperI} is a bijection from the $Y$ with $Y(u)=x$ and $\Ham(Y,Q)$ onto the Hamiltonian partners of $Q/ux$ on $2r-2$ points. Induction gives $(2r-2)\cdot2^{r-2}(r-2)!=2^{r-1}(r-1)!{}$.
+\end{proof}
+
+Proposition~\ref{prop:partial} uses the upper bound, and Section~\ref{sec:random} uses the exact count.
+
+\begin{proposition}\label{prop:partial}
+Let $A$ be a partial matching of $V_n$ with $s=|A|<n$ edges, put $r=n-s$, and suppose $A$ blocks $F_t$ for every $t\notin\cT$. Then $(2r-1)!!\le|Z_n|+|\cT|\,2^{r-1}(r-1)!{}$.
+\end{proposition}
+
+\begin{proof}
+The completions of $A$ are $A\cup Y$ with $Y\in\M(U)$, $U$ the $2r$ uncovered vertices. For $t\notin\cT$ none of them is Hamiltonian with $F_t$, as in Lemma~\ref{lem:forcing}. For $t\in\cT$ the contraction theorem~\cite[Thm.~2.5]{PaperI} gives either $H[A\cup Y,F_t]=0$ for every $Y$, or $H[A\cup Y,F_t]=H_U[Y,Q_U]$ for the exit matching $Q_U$ of $F_t$, and then at most $2^{r-1}(r-1)!{}$ completions are Hamiltonian with $F_t$ by Lemma~\ref{lem:hamcount}. The other completions are zero states.
+\end{proof}
+
+For $n\ge3$ put $a=\lceil\sqrt{n-2}\,\rceil$, $J^\star=\lfloor(n-2)/a\rfloor$, $C=\{0,\dots,a-1\}\cup\{a,2a,\dots,J^\star a\}$ and $C^\pm=C\cup((n-2)-C)\subseteq[0,n-2]$.
+
+\begin{lemma}\label{lem:nearcore}
+Let $n\ge3$ and let $A^\star=\{\{2k+1,2k+2\}:k\in C^\pm\}$.
+\begin{enumerate}
+\item Every integer $x\in[0,2(n-2)]$ is $k+k'$ with $k,k'\in C^\pm$.
+\item $|A^\star|\le|C^\pm|\le2(a+J^\star)\le4\lfloor\sqrt n\rfloor+2$.
+\item $A^\star$ blocks $F_t$ for every $t\notin\{n-1,n\}$, that is, unless $2t\equiv\pm1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $x\le n-2$ write $x=(x\bmod a)+\lfloor x/a\rfloor a$ with $\lfloor x/a\rfloor\le J^\star$. For $x>n-2$ write $2(n-2)-x=c+c'$ with $c,c'\in C$ and use $x=((n-2)-c)+((n-2)-c')$. (2) We have $|C|\le\nobreak a+J^\star$ and $|C^\pm|\le2|C|$. Since ${(a-1)}^2<n-2\le a^2$ and $J^\star a\le n-2$, we have $a-1\le\lfloor\sqrt n\rfloor$ and $J^\star\le a$. If $J^\star<a$, then $a+J^\star\le2a-1\le2\lfloor\sqrt n\rfloor+1$. If $J^\star=a$, then $a^2\le n-2$, so $a\le\lfloor\sqrt n\rfloor$ and $a+J^\star\le2\lfloor\sqrt n\rfloor$. (3) Let $x\in[0,q-1]$ represent $t+n-2$. The values $t=n-1,n$ give $x=2n-3,2n-2$, so otherwise $x\le2(n-2)$ and $x=k+k'$ with $k,k'\in C^\pm$. Then $(2k+1)+(2k'+2)=2x+3\equiv2t$, and by the argument of~\cite[Prop.~8.4]{PaperI} the edges $\{2k+1,2k+2\}$ and $\{2k'+1,2k'+2\}$ form a doubled edge or a $4$-cycle with $F_t$.
+\end{proof}
+
+\begin{theorem}\label{thm:density}
+For every $n\ge6$, $(2n-1)!!\le|Z_n|\,{(2n)}^{4\lfloor\sqrt n\rfloor+3}$. Hence
+\[
+q_n\ge{(2n)}^{-(4\lfloor\sqrt n\rfloor+3)}\ge{(2n)}^{-(4\sqrt n+3)}.
+\]
+\end{theorem}
+
+\begin{proof}
+For $6\le n\le25$ the inequality $(2n-1)!!\le{(2n)}^{4\lfloor\sqrt n\rfloor+3}$ is formally verified, and $|Z_n|\ge1$. Let $n\ge26$ and $s=|A^\star|\le4\lfloor\sqrt n\rfloor+2$. Since $4\lfloor\sqrt n\rfloor+6\le n$, we have $r=n-s\ge\nobreak4$. Put ${j=r-1\ge3}$. Proposition~\ref{prop:partial} with the two open factors of Lemma~\ref{lem:nearcore}\textup{(3)} gives $(2j+1)!!\le|Z_n|+2\cdot2^j j!{}$, and $24\cdot2^j j!\le11(2j+1)!!{}$ for $j\ge3$ gives $(2r-1)!!\le12|Z_n|$. Since $(2n-1)!!\le{(2n)}^s(2r-1)!!{}$ and $12\le2n$,
+\[
+(2n-1)!!\le{(2n)}^s\cdot2n\,|Z_n|\le|Z_n|\,{(2n)}^{4\lfloor\sqrt n\rfloor+3}.\qedhere
+\]
+\end{proof}
+
+Theorems~\ref{thm:sqrt} and~\ref{thm:density} prove Theorem~\ref{mthm:sqrt}.
+
+\section{The factor tail}\label{sec:factor}
+
+At prime $q$ the factor tail $T(q)$ blocks no factor other than $F_{s_0}$ (Section~\ref{subsec:factortail}), so it is a natural candidate for a tail far from every zero state. Theorem~\ref{thm:cap} shows that it is within $5$ edges of a zero state when $q\ge17$ and $\gcd(q,105)=1$. The lower bounds of Sections~\ref{subsec:kone} and~\ref{subsec:ktwo} use the same tail. For unit factors the proofs reduce the Hamiltonicity of a completion to the cyclic order of finitely many marked points along one cycle, and that order is constant on the cells of an arrangement of finitely many rational points on the circle or rational lines on the torus (Lemma~\ref{lem:cells}). The proofs are computer-assisted. They end in finite tables of cells and certificates, and the tables and their checks are formally verified (Appendix~\ref{app:lean}).
+
+\subsection{The factor tail and centered coordinates}\label{subsec:factortail}
+
+The pairs $\{1,6\},\{2,5\},\{3,4\}$ have sum $7\equiv2s_0$ with $s_0=n+3$, so they lie in $F_{s_0}$, and $T(q)$ is a tail for $G_0$ that contains $\{\infty,s_0\}$. When $q$ is prime, $F_{s_0}\cup F_t$ is a single cycle for every $t\ne s_0$~\cite[Thm.~2.1]{Cameron75}, so $T(q)$ blocks no factor other than $F_{s_0}$ (Definition~\ref{def:blocks}).
+
+The affine map $\alpha(v)=2v-7$ is an automorphism of $\GK_{2n}$. It sends $F_t$ to $F_{2t-7}$, in particular $F_{s_0}$ to $F_0$, which pairs $\infty$ with $0$ and $x$ with $-x$, and it sends $G_0$ to $\{\pm1,\pm3,\pm5\}$. We work in these centered coordinates throughout this section, except in the proof of Theorem~\ref{thm:kone}, and read labels through least absolute residues. Since $\alpha$ permutes the factors, $P$ is a zero state if and only if $\alpha(P)$ is~\cite[Thm.~8.8(iii)]{PaperI}. In centered coordinates the tail edges are $e_\infty=\{\infty,0\}$ and $e_x=\{x,-x\}$ for $x\notin\{0,\pm1,\pm3,\pm5\}$, and the gadget edges are $e_1,e_3,e_5$.
+
+For a unit $u\in{(\Z/q)}^\times$ let $\lambda={(2u)}^{-1}$. The scaling $x\mapsto\lambda x$ fixes $F_0$ and sends $F_u$ to $F_{1/2}$. The union $F_0\cup F_{1/2}$ is the single cycle
+\[
+\infty,\ 0,\ 1,\ -1,\ 2,\ -2,\ \dots,\ n-1,\ -(n-1),\ \infty,
+\]
+the \emph{zig-zag cycle}. Along it the edges of $F_0$ occur with $\{\infty,0\}$ first and then $\{y,-y\}$ in increasing order of the \emph{level} $|y|$, with the positive end first. Let $\mu\in[1,q-1]$ represent $\lambda$ and put $\xi=\mu/q$, and write $\|\cdot\|$ for the distance to the nearest integer and $\{\cdot\}$ for the fractional part. For an edge $e_x$ of $F_0$ the scaled edge $\{\lambda x,-\lambda x\}$ has level $q\|x\xi\|$. Its \emph{entered end}, the end met first along the zig-zag cycle, is $\lambda x$ when $\{x\xi\}<1/2$ and $-\lambda x$ otherwise. In the original labels, $u=2t-7$ and $\lambda={(4(t-s_0))}^{-1}$.
+
+Let $S\supseteq\{e_1,e_3,e_5\}$ be a set of edges of $F_0$. Removing the scaled edges $\lambda e$, $e\in S$, from the zig-zag cycle cuts it into $|S|$ arcs, where $\lambda e_\infty=e_\infty$. Each arc joins two scaled ends $\lambda a$ and $\lambda b$, where $a$ and $b$ are ends of edges of $S$. The \emph{context} of $S$ at $\lambda$ is the pairing $\partial_\lambda(S)$ of the ends of $S$ that pairs $a$ with $b$ when $\lambda a$ and $\lambda b$ are the two ends of one arc. Since $\lambda$ fixes $\infty$ and $0$, the ends of $e_\infty$ are unchanged by this pullback.
+
+\begin{lemma}\label{lem:segments}
+Let $S$ be as above, let $R$ be a perfect matching of the ends of $S$, and put ${P_R=(F_0\setminus S)\cup R}$. Then $\Ham(P_R,F_u)$ holds if and only if $R\cup\partial_\lambda(S)$ is a single cycle. In particular, if a nonempty proper union of arcs has a set of ends that, pulled back by $\lambda^{-1}$, is closed under $R$, then $\kappa(P_R\cup F_u)\ge2$.
+\end{lemma}
+
+\begin{proof}
+Scale by $\lambda$. Inside an arc the two matchings $\lambda(F_0\setminus S)$ and $F_{1/2}$ alternate, so each arc is a path whose ends are the ends of the arc. Contracting each arc to one edge joining its ends turns the cycles of $\lambda P_R\cup F_{1/2}$ bijectively into the cycles of $\lambda R\cup\lambda\partial_\lambda(S)$, and scaling back by $\lambda^{-1}$ gives the cycles of $R\cup\partial_\lambda(S)$. A union of arcs whose ends, pulled back by $\lambda^{-1}$, are closed under $R$ is a union of such cycles.
+\end{proof}
+
+A pairing $\partial$ of the ends of $S$ \emph{covers} $R$ if $R\cup\partial$ is a single cycle. We say that $u$, or $\lambda$, covers $R$ when its context $\partial_\lambda(S)$ does, and a cell or a sample, defined below, covers $R$ when its context does.
+
+\begin{lemma}\label{lem:cells}
+Let $f_1,\dots,f_k$ be linear forms on $\mathbb{R}^d$ with integer coefficients. On each connected subset of $\mathbb{R}^d$ that meets none of the hyperplanes $2f_i\in\Z$ and $f_i\pm f_j\in\Z$, $i\ne j$, the order of the numbers $\|f_i\|$ and the signs of $\{f_i\}-1/2$ are constant.
+\end{lemma}
+
+\begin{proof}
+The order of $\|f_i\|$ and $\|f_j\|$ changes only where $\|f_i\|=\|f_j\|$, which forces $f_i\pm f_j\in\Z$. The sign of $\{f_i\}-1/2$ changes only where $2f_i\in\Z$. Off these sets the quantities $\|f_i\|-\|f_j\|$ and $\{f_i\}-1/2$ are continuous and never zero, so their signs are constant.
+\end{proof}
+
+A connected component of the complement of these hyperplanes is a \emph{cell}. The context $\partial_\lambda(S)$ of $S=\{e_{x_1},\dots,e_{x_k}\}$ depends only on the order of the levels $q\|x_i\xi\|$ and on the signs of $\{x_i\xi\}-1/2$. On the circle, apply Lemma~\ref{lem:cells} with $d=1$ to the forms $x_i\xi$. The context is then constant on each cell, and we call it the context of the cell.
+
+\subsection{The upper bound \texorpdfstring{$\rho(T(q))\le5$}{rho of the factor tail at most 5}}\label{subsec:cap}
+
+\begin{definition}\label{def:cap}
+Let $q\ge17$, so that $\pm1,\dots,\pm8$ are sixteen distinct residues. Let
+\[
+Q=\bigl\{\{-8,-7\},\{-6,-5\},\{-4,-3\},\{-2,-1\},\{1,8\},\{2,3\},\{4,5\},\{6,7\}\bigr\},
+\]
+and let $P_q$ pair $\infty$ with $0$, pair $x$ with $-x$ for $x\notin\{\pm1,\dots,\pm8\}$, and agree with $Q$ on $\{\pm1,\dots,\pm8\}$.
+\end{definition}
+
+The sixteen ends are the six gadget vertices $\pm1$, $\pm3$, $\pm5$ and the ten tail vertices $\pm2$, $\pm4$, $\pm6$, $\pm7$, $\pm8$. So $P_q$ differs from $\alpha(T(q))$ in exactly the five tail edges $\{x,-x\}$ with $x$ in $\{2,4,6,7,8\}$, and $|T(q)\setminus\alpha^{-1}(P_q)|=5$.
+
+\begin{lemma}\label{lem:nonunit}
+Let $q\ge17$ with $\gcd(q,105)=1$. If $u\in\Z/q$ is a nonunit, then $\kappa(P_q\cup F_u)\ge2$.
+\end{lemma}
+
+\begin{proof}
+Let $g=\gcd(\tilde u,q)>1$, with $\tilde u$ the representative of $u$ in $[0,q-1]$. Every prime factor of $g$ divides $q$, which is odd and prime to $3$, $5$ and $7$, so it is at least $11$. A nonzero multiple of $g$ in $\Z/q$ has least absolute residue a nonzero multiple of $g$, of absolute value at least $11>8$. So the set $\Omega$ of multiples of $g$ together with $\infty$ avoids the sixteen ends. On $\Omega$, $P_q$ agrees with $F_0$, which preserves $\Omega$, and $F_u$ maps $x$ to $2u-x\in\Omega$ and $\infty$ to $u\in\Omega$. So $\Omega$ is nonempty, proper and closed under $P_q$ and $F_u$.
+\end{proof}
+
+This is the only place where $\gcd(q,105)=1$ is used.
+
+\begin{proposition}\label{prop:unit}
+Let $q\ge17$ be odd and $u\in{(\Z/q)}^\times$. Then $\kappa(P_q\cup F_u)\ge\nobreak2$.
+\end{proposition}
+
+\begin{proof}
+Take $S=\{e_1,\dots,e_8\}$, so that $P_q=(F_0\setminus S)\cup Q$. The context $\partial_\lambda(S)$ is a function of the cell of $\xi=\mu/q$ for the forms $j\xi$, $1\le j\le8$, on the circle (Lemma~\ref{lem:cells}). The hyperplanes are the points $\xi$ with $2j\xi\in\Z$ or $(j\pm j')\xi\in\Z$, which are fractions with denominator at most $16$. Since $\gcd(\mu,q)=1$ and $q>16$, the point $\xi$ is not such a fraction, so it lies in the interior of one of the $80$ intervals into which the Farey fractions of order $16$ cut $(0,1)$. For each of the $80$ intervals a nonempty proper set of ends, closed under $Q$ and under the pairing of ends by the arcs of that interval's context, is recorded in a table. Lemma~\ref{lem:segments} then shows that $P_q\cup F_u$ is not a single cycle.
+\end{proof}
+
+\begin{theorem}\label{thm:cap}
+If $q=2n-1\ge17$ and $\gcd(q,105)=1$, then $\alpha^{-1}(P_q)$ is a zero state with $|T(q)\setminus\alpha^{-1}(P_q)|=5$, so $\rho(T(q))\le5$.
+\end{theorem}
+
+\begin{proof}
+Combine Lemma~\ref{lem:nonunit} and Proposition~\ref{prop:unit}, and pull back by $\alpha$.
+\end{proof}
+
+\subsection{The lower bound \texorpdfstring{$N_n(G_0)\ge1$}{N\_n of G\_0 at least 1}}\label{subsec:kone}
+
+The lower bounds rest on a criterion for $\Ham(P,F_t)$ in terms of one permutation of $\Z/q$.
+
+\begin{lemma}\label{lem:theoremS}
+Let $q$ be odd, $P\in\M_n$ and $p_0=P(\infty)$. Let $\tilde P$ be the involution of $\Z/q$ that agrees with $P$ off $p_0$ and fixes $p_0$, let $\tilde F_t(y)=2t-y$ on $\Z/q$, and put $\Psi=\tilde F_t\tilde P$. Then $\Ham(P,F_t)$ holds if and only if $\Psi$ is a $q$-cycle.
+\end{lemma}
+
+\begin{proof}
+Let $\cyc(\Psi)$ be the number of cycles of $\Psi$. The involutions $\tilde P$ and $\tilde F_t$ have one fixed point each, $p_0$ and $t$. Since $\tilde P\Psi\tilde P=\Psi^{-1}$, $\tilde P$ permutes the cycles of $\Psi$. Let $\cC$ be a cycle of length $k$ with $\tilde P(\cC)=\cC$. On $\cC$ the restrictions of $\tilde P$ and of $\tilde F_t=\Psi\tilde P$ are reflections of a $k$-gon that differ by one rotation step. If $k$ is even, two such reflections are of different kinds, so one of them fixes two points of $\cC$, or is the identity on $\cC$ when $k=2$, which is impossible because each involution has one fixed point. Hence $k$ is odd, and each reflection fixes exactly one point of $\cC$. Every $\tilde P$-invariant cycle therefore contains $p_0$, there is exactly one such cycle $\cC_0$, and it contains $t$ and $\tilde P(t)$.
+
+If $t=p_0$, then $\{\infty,p_0\}$ is a component of $P\cup F_t$ and $\cC_0=\{p_0\}$. Otherwise let $\Pi_t=F_t\circ P$ on $V_n$. It agrees with $\Psi$ except that $p_0\mapsto t$ and $P(t)\mapsto\infty\mapsto2t-p_0$, so, with $\infty$ inserted, $\Pi_t$ is $\Psi$ composed on the right with the transposition of $p_0$ and $P(t)$, which lie in $\cC_0$. This transposition splits $\cC_0$, with $\infty$ inserted, into two $\Pi_t$-orbits, one containing $\infty$ and one containing $p_0=P(\infty)$, and these form one cycle of $P\cup F_t$. In both cases every other cycle of $P\cup F_t$ is $\cC\cup\tilde P(\cC)$ for a cycle $\cC\ne\cC_0$ of $\Psi$, with $\tilde P(\cC)\ne\cC$. So $\kappa(P\cup F_t)=1+(\cyc(\Psi)-1)/2=(\cyc(\Psi)+1)/2$, which is $1$ exactly when $\Psi$ is a $q$-cycle.
+\end{proof}
+
+\begin{theorem}\label{thm:kone}
+Let $q\ge11$ be odd and let $P\in\M_n$ agree with $F_{s_0}$ off $G_0$. Then $\Ham(P,F_t)$ for some $t$. Hence every zero state $P$ satisfies $|T(q)\setminus P|\ge1$, and $N_n(G_0)\ge1$ for every $n\ge6$.
+\end{theorem}
+
+\begin{proof}
+In this proof we use the original labels. Let $\Psi=\tilde F_t\tilde P$ as in Lemma~\ref{lem:theoremS}, let $R$ be the matching of $P$ on $G_0$, and let $u=2t-7$, the centered index of $F_t$. Off $G_0$, $P$ agrees with $F_{s_0}$, so $\tilde P(y)=7-y$ and $\Psi(y)=2t-(7-y)=y+u$. At a gadget point $k$, ${\Psi(k)=2t-R(k)=(7-R(k))+u}$, so $\Psi$ sends $k$ to the point after the gadget point $7-R(k)$. For $2u$ a unit, in the coordinate $y=s_0+vu$ the map $\Psi$ steps $v\mapsto v+1$ between gadget points, and the gadget point $k$ sits at the position $v$ with $v\cdot2u\equiv2k-7$. So the cycles of $\Psi$ depend only on the cyclic order of the six positions and on $R$. We use the four factors with $2u\in\{1,-1,4,8\}$, which are units for odd $q$. For $2u=\pm1$ the positions are $\pm(2k-7)$. For $2u=4$ and $2u=8$, writing $q=8b+2c+1$ with $c\in\{0,1,2,3\}$, the positions are linear in $b$ and their cyclic order depends only on $c$. A finite table records the cyclic order of the six positions for $2u=4$ and $2u=8$ in each class $c$, and a check over the table shows that, for each $c$ and each of the $15$ matchings $R$, one of the four factors makes $\Psi$ a $q$-cycle. Every matching at distance $0$ from $T(q)$ is $T(q)\cup R$, which proves the second claim.
+\end{proof}
+
+\subsection{The lower bound \texorpdfstring{$N_n(G_0)\ge2$}{N\_n of G\_0 at least 2} at prime \texorpdfstring{$q$}{q}}\label{subsec:ktwo}
+
+We return to centered coordinates and write $G_0$ and $T(q)$ for $\alpha(G_0)=\{\pm1,\pm3,\pm5\}$ and $\alpha(T(q))$. A zero state $P$ with $|T(q)\setminus P|\le1$ agrees with $F_0$ off $G_0\cup e$ for one edge $e$ of $T(q)$, either $e_\infty$ or $e_x$, and on the eight points of $G_0\cup e$ it is one of the $7!!=105$ matchings $R$. Put $S=\{e_1,e_3,e_5,e\}$. By Lemma~\ref{lem:segments} it suffices to show that for every such $e$ and $R$ some unit $u$ covers $R$. For $e=e_\infty$ the context is a function of the cell of $\xi$ for the forms $\xi,3\xi,5\xi$, whose hyperplanes are the fractions with denominator $2$, $4$, $6$, $8$ or $10$. For $e=e_x$, apply Lemma~\ref{lem:cells} with $d=2$ to the forms $w_1,3w_1,5w_1,w_2$ in coordinates $(w_1,w_2)$ on the torus ${(\mathbb{R}/\Z)}^2$, and evaluate the context at the \emph{sample} $(\xi,x\xi)$. The context is then constant on each cell of the torus, and we call it the context of the cell. An open disk of radius $r$ whose center is at distance at least $r$ from every line of this arrangement lies in one cell.
+
+\begin{lemma}\label{lem:hermite}
+Let $q$ be prime and $x\not\equiv0$. The lattice $\Lambda_x=\{(c,a)\in\Z^2:a\equiv xc\pmod q\}$ has determinant $q$. Let $(c_0,a_0)$ be a shortest nonzero vector and $\ell=|(c_0,a_0)|$.
+\begin{enumerate}
+\item $3\ell^4\le4q^2$.
+\item $q\nmid c_0$ and $\gcd(c_0,a_0)=1$.
+\item $\Lambda_x=\Z(c_0,a_0)+q\Z^2$, and the samples $(\mu,x\mu)/q$, $\mu\in\Z/q$, are the points $\nu(c_0,a_0)/q$ modulo $\Z^2$, $\nu\in\Z/q$, with $\mu=c_0\nu$.
+\item The lifts of the samples to $\mathbb{R}^2$ lie on the lines $a_0w_1-c_0w_2=j$, $j\in\Z$, which are $1/\ell$ apart. On each line they form a progression with step $(c_0,a_0)/q$, of length $\ell/q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) This is Hermite's bound $\ell^2\le\gamma_2\det\Lambda_x$ with $\gamma_2^2=4/3$~\cite[Ch.~II]{Cassels59}. (2) If $q\mid c_0$ then $q\mid a_0$, so $\ell\ge q$, which exceeds ${(4q^2/3)}^{1/4}$. If $g=\gcd(c_0,a_0)>1$, then $g\le\ell<q$ is a unit modulo $q$, and $(c_0/g,a_0/g)\in\Lambda_x$ is shorter. (3) $c_0$ is a unit modulo $q$. For $(c,a)\in\Lambda_x$ put $\nu\equiv c\,c_0^{-1}$. Then $a\equiv xc\equiv a_0\nu$, so $(c,a)-\nu(c_0,a_0)\in q\Z^2$. In particular $x\mu\equiv a_0\nu$ for $\mu=c_0\nu$. (4) For $w=(c',a')/q$ with $a'\equiv xc'$, $a_0c'-c_0a'\equiv0\pmod q$, so $w$ lies on a line $a_0w_1-c_0w_2=j$. Since $(c_0,a_0)$ is primitive in $\Lambda_x$, the points of $\Lambda_x/q$ on the line $j=0$ are $(1/q)\Z\,(c_0,a_0)$. Every line meets $\Z^2\subseteq\Lambda_x/q$, because $\gcd(c_0,a_0)=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:disk}
+In the setting of Lemma~\ref{lem:hermite}, if $1/(2\ell)<r$ and $2\sqrt{r^2-1/(4\ell^2)}>\ell/q$, then every open disk of radius $r$ in $\mathbb{R}^2$ contains a lift of a sample.
+\end{lemma}
+
+\begin{proof}
+Some line of Lemma~\ref{lem:hermite}\textup{(4)} is within $1/(2\ell)$ of the center of the disk. It meets the disk in an open chord of length at least $2\sqrt{r^2-1/(4\ell^2)}$, which is longer than the step $\ell/q$.
+\end{proof}
+
+The proof of Theorem~\ref{thm:ktwo} uses six finite tables, two for $e=e_\infty$ and four for $e=e_x$. Four are independent of $q$, and two list data at small primes.
+\begin{itemize}
+\item \emph{Circle cells for $e_\infty$.} Each of the $105$ matchings of the ends $\pm1,\pm3,\pm5,\infty,0$ is covered by a cell of the forms $\xi,3\xi,5\xi$ of length at least $1/24$.
+\item \emph{Multipliers for $e_\infty$.} At each of the primes $q=11,17,19,23$ the table names six or seven multipliers $\mu$, each in a cell of the forms $\xi,3\xi,5\xi$ that covers a recorded set of the $105$ matchings, and these sets together contain all $105$.
+\item \emph{Certificate disks.} For each of the $105$ matchings $R$ of the ends of $\{e_1,e_3,e_5,e_x\}$ there is a rational point $p_R$ of the torus whose cell covers $R$ and whose distance to every line of the arrangement of the forms $w_1,3w_1,5w_1,w_2$ is at least $13/640$. The open disk of radius $13/640$ about $p_R$ is the certificate disk of $R$, and it lies in the cell of $p_R$.
+\end{itemize}
+By Lemma~\ref{lem:hermite}\textup{(3)} the samples are the points $\zeta(c_0,a_0)$ with $\zeta=\nu/q$, and at such a point the forms $w_1,3w_1,5w_1,w_2$ take the values $c_0\zeta,3c_0\zeta,5c_0\zeta,a_0\zeta$. A \emph{line} is a vector $(c,a)\in\Z^2$ with $c\ge1$, $\gcd(c,a)=1$, $a\ne0$ and $|a|\notin\{c,3c,5c\}$. For a tail edge $e_x$, every shortest vector $(c_0,a_0)$ of $\Lambda_x$ with $c_0\ge1$ is a line (proof of Theorem~\ref{thm:ktwo}). A line \emph{covers with bound $L$} if every $R$ is covered by some cell of length at least $1/L$ of the forms $c\zeta,3c\zeta,5c\zeta,a\zeta$ on the circle.
+\begin{itemize}
+\item \emph{Line table.} The $844$ lines with $c^2+a^2\le900$, the \emph{short lines}, cover with bound $696$.
+\item \emph{Long line table.} The $2356$ lines with $c^2+a^2\le2468$ each cover with a bound $L\le1176$ recorded in the table.
+\item \emph{Small table.} Let $(c,a)$ be a line with $c^2+a^2\le1358$ and bound $L$ in the long line table, and let $q\ne13$ be a prime with $3{(c^2+a^2)}^2\le4q^2$ and $q\le L$ such that $a\equiv xc\pmod q$ for a label $x\notin\{0,\pm1,\pm3,\pm5\}$. For each such pair the table names samples $\nu(c,a)/q$ that together cover all $105$ matchings $R$. There are $5394$ such pairs, on $364$ lines, all with $q\le647$.
+\end{itemize}
+
+The prime $q=13$ is excluded from the next theorem because $\rho(T(13))=1$ (Remark~\ref{rem:thirteen}).
+
+\begin{theorem}\label{thm:ktwo}
+Let $q=2n-1\ge11$ be prime with $q\ne13$. Every zero state $P$ satisfies $|T(q)\setminus P|\ge2$.
+\end{theorem}
+
+\begin{proof}
+\emph{Case $e=e_\infty$.} By the circle table each $R$ is covered by a cell of length at least $1/24$. Once $q\ge25$, that open interval contains some $\mu/q$ with $1\le\mu\le q-1$, and $\mu$ is a unit since $q$ is prime. For $q=11,17,19,23$ the multiplier table names such a unit $\mu$ for each $R$.
+
+\emph{Case $e=e_x$ and $q\ge2137$.} Take $(c_0,a_0)$ and $\ell$ from Lemma~\ref{lem:hermite}, with $c_0\ge\nobreak1$ after a sign change. Suppose first that $\ell^2>900$, and put $r=13/640$. Then $1/(2\ell)\le1/(2\sqrt{901})<r$, and
+\[
+4\bigl(r^2-1/(4\ell^2)\bigr)\ge4(169/409600-1/3604)>5.405\cdot10^{-4}>2/(\sqrt3\cdot2137)\ge2/(\sqrt3\,q)\ge\ell^2/q^2.
+\]
+So Lemma~\ref{lem:disk} puts a sample in each certificate disk. Its $\mu$ is nonzero, since the disk misses the lines $w_1\in\Z$, which belong to the arrangement, so $\mu$ is a unit, and by Lemma~\ref{lem:cells} its context is that of $p_R$, which covers $R$. Suppose next that $\ell^2\le900$. Since $c_0$ is a unit and $x\notin\{0,\pm1,\pm3,\pm5\}$, the relation $a_0\equiv xc_0$ forces $a_0\ne0$ and $|a_0|\notin\{c_0,3c_0,5c_0\}$, and $\gcd(c_0,a_0)=1$ by Lemma~\ref{lem:hermite}\textup{(2)}, so $(c_0,a_0)$ is a line, and a short line. By Lemma~\ref{lem:hermite}\textup{(3)} the samples are $\nu(c_0,a_0)/q$. Each $R$ is covered by a cell of the forms $c_0\zeta,3c_0\zeta,5c_0\zeta,a_0\zeta$ of length at least $1/696>1/q$. The cell contains some $\nu/q$ with $1\le\nu\le q-1$, and the sample $\nu(c_0,a_0)/q$, whose $\mu=c_0\nu$ is a unit, covers $R$.
+
+\emph{Case $e=e_x$ and $11\le q<2137$.} As in the previous case, $(c_0,a_0)$ is a line. For ${1177\le q<2137}$ the bound $3\ell^4\le4q^2$ gives $\ell^2\le2466$, so $(c_0,a_0)$ is in the long line table. Each $R$ is covered by a cell of length at least $1/1176$, which exceeds $1/q$ because $q\ge1177$, so the cell contains some $\nu/q$ with $1\le\nu\le q-1$, and the sample $\nu(c_0,a_0)/q$ covers $R$. For $q<1177$ the bound gives $\ell^2\le1358$, and $(c_0,a_0)$ is in the long line table with a bound $L$ of its own. If $q>L$, a cell of length at least $1/L$ holds some $\nu/q$, as before. If $q\le L$, then $q$ is one of the primes that the small table lists for $(c_0,a_0)$, since $q\ne13$, $3\ell^4\le4q^2$ and $a_0\equiv xc_0$ with $x\notin\{0,\pm1,\pm3,\pm5\}$. The table then names samples that cover every matching $R$.
+\end{proof}
+
+\begin{remark}\label{rem:thirteen}
+At $q=13$ the factor tail has $\rho(T(13))=1$, and $30$ of the $105$ tails of $V_7\setminus G_0$ have $\rho\ge2$. Theorem~\ref{thm:kone} gives $\rho(T(13))\ge1$. For the upper bound, in the original labels,
+\[
+\begin{aligned}
+T(13)&=\{\{0,7\},\{8,12\},\{9,11\},\{10,\infty\}\},\\
+P&=\{\{0,7\},\{1,5\},\{2,6\},\{3,9\},\{4,11\},\{8,12\},\{10,\infty\}\},
+\end{aligned}
+\]
+and a check of the unions $P\cup F_t$ over the $13$ factors shows that $P$ is a zero state of $\GK_{14}$. Since $T(13)\setminus P=\{\{9,11\}\}$, $\rho(T(13))\le1$. The count of $30$ tails is proved by exhaustion with the script \texttt{repair\_radius\_small.py} in \texttt{paper/scripts} of HP (Section~\ref{subsec:formal}), which computes $\rho$ for every tail of $V_7\setminus G_0$ and also confirms $\rho(T(13))=1$. So the factor tail does not give $N_7(G_0)\ge2$, and Proposition~\ref{prop:thirteen} uses another tail.
+\end{remark}
+
+\begin{proposition}\label{prop:thirteen}
+The tail $T_7=\{\{\infty,0\},\{7,8\},\{9,12\},\{10,11\}\}$ of $V_7\setminus G_0$, in the original labels, satisfies $|T_7\setminus P|\ge2$ for every zero state $P$, so $N_7(G_0)\ge2$.
+\end{proposition}
+
+\begin{proof}
+A zero state $P$ with $|T_7\setminus P|\le1$ agrees with $T_7$ off $G_0\cup e$ for an edge $e$ of $T_7$. For each of the four edges $e$ and each of the $105$ matchings of $G_0\cup e$, a factor $F_t$ for which the permutation $\Psi$ of Lemma~\ref{lem:theoremS} is a $13$-cycle is found by walking $\Psi$ on all of $\Z/13$.
+\end{proof}
+
+\begin{corollary}\label{cor:ktwo}
+$N_n(G_0)\ge2$ for every $n\ge6$ with $2n-1$ prime.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:ktwo} for $q\ne13$ and Proposition~\ref{prop:thirteen} for $q=13$.
+\end{proof}
+
+Theorem~\ref{thm:cap}, Theorem~\ref{thm:kone} and Corollary~\ref{cor:ktwo} prove Theorem~\ref{mthm:factor}.
+
+\begin{remark}\label{rem:smallradii}
+For $6\le n\le9$,
+\[
+N_6(G_0)=N_7(G_0)=N_8(G_0)=2\qquad\text{and}\qquad N_9(G_0)=3.
+\]
+The script \texttt{repair\_radius\_small.py} in \texttt{paper/scripts} of HP (Section~\ref{subsec:formal}) proves these values by exhaustion. It computes $\rho(T)$ for each of the $15$, $105$, $945$ and $10395$ tails. For each tail $T$ and each $r=0,1,2,\dots$ in turn, it deletes every set $S$ of $r$ edges of $T$ and rematches the set $A$ of the $2r+6$ vertices of $G_0$ and of the edges of $S$ in all $(2r+5)!!{}$ ways. By the contraction theorem~\cite[Thm.~2.5]{PaperI} with $P'=T\setminus S$, each factor $F_t$ either has a closed cycle with $T\setminus S$ or reduces to its exit matching on $A$, so one pass over the factors decides all the rematchings at once. For $n\le8$ the script also recomputes every $\rho(T)$ as the least distance from $T$ to the full list of zero states. At $n=9$, where $q=17$ is prime, the lower bound of Corollary~\ref{cor:ktwo} is not attained.
+\end{remark}
+
+\section{Random families}\label{sec:random}
+
+This section proves Theorem~\ref{mthm:random}. A first-moment count with the ball bound~\eqref{eq:familyball} shows that a typical family has few zero states, and hence a large repair radius at every gadget. A second-moment argument shows that the family still has a zero state with high probability. Its main input is a bound on the variance $\cgen$ of the pair ratio, which comes from the spectrum of the Hamiltonicity operator on $\mathbb{R}^{\M_n}$.
+
+Throughout this section $D=2^{n-1}(n-1)!{}$ and $p_n=D/|\M_n|$. We take $M=(M_1,\dots,M_{2n-1})$ uniform on $\M_n^{2n-1}$, and $Z(M)$ is its set of zero states.
+
+\subsection{The first moment}\label{subsec:first}
+
+\begin{lemma}\label{lem:pn}
+Every $P\in\M_n$ forms a Hamiltonian pair with exactly $D$ matchings, so a uniform matching is Hamiltonian with $P$ with probability $p_n$. Moreover
+\[
+\sqrt{\pi n}-\frac{\sqrt\pi}{2\sqrt n}\le(2n-1)p_n\le\sqrt{\pi n}.
+\]
+\end{lemma}
+
+\begin{proof}
+The count is Lemma~\ref{lem:hamcount}. Let
+\[
+w_n=\prod_{k=1}^n\frac{{(2k)}^2}{(2k-1)(2k+1)}
+\]
+be the Wallis product. The identity ${(2n)}^2{((2n-1)p_n)}^2={(2n-1)}^2(2n+1)w_n$ and the Wallis bounds $(2n+1)/(2n+2)\cdot\pi/2\le w_n\le\pi/2$ give the inequalities.
+\end{proof}
+
+\begin{lemma}\label{lem:first}
+$\mathbb{E}|Z(M)|=|\M_n|{(1-p_n)}^{2n-1}$, so $\mathbb{E}|Z(M)|/|\M_n|\le e^{-(2n-1)p_n}$.
+\end{lemma}
+
+\begin{proof}
+Each $P$ is a zero state of $M$ exactly when every $M_i$ lies among the $|\M_n|-D$ matchings that are not Hamiltonian with $P$. Sum over $P$.
+\end{proof}
+
+\begin{theorem}\label{thm:aprime}
+Let $n\ge3$ and let $K\ge0$ be an integer with $K\le K_n$. With probability at least $1-n^{-3/2}$, $N(M,G)\ge K+1$ for every gadget $G$.
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:familyball}, if $N(M,G)\le K$ for some gadget then $|Z(M)|(K+1){(2n)}^{K+3}\ge|\M_n|$. This event does not depend on $G$, so Markov's inequality applies once, to $|Z(M)|$, with no union over gadgets. By Lemma~\ref{lem:first} its probability is at most $e^{-\mu_n}(K+1){(2n)}^{K+3}$, where $\mu_n=(2n-1)p_n\ge\sqrt{\pi n}-1$ by Lemma~\ref{lem:pn}. The hypothesis $K\le K_n$ gives $(K+3)\log(2n)\le\nobreak\sqrt{\pi n}-1-2\log n$, so $e^{-\mu_n}{(2n)}^{K+3}\le n^{-2}$. Since $\sqrt\pi<\log(2n)$ for $n\ge3$, $K+3<\sqrt n$, and $(K+1)n^{-2}\le n^{-3/2}$.
+\end{proof}
+
+With the convention $N(\emptyset,G)=\infty$, the bound also holds on the families with $Z(M)=\emptyset$. Those families carry no information about repair, which is why the rest of this section shows that $Z(M)\ne\emptyset$ with high probability.
+
+\subsection{The second moment}\label{subsec:second}
+
+For $A,B\in\M_n$ let $h(A,B)$ be the fraction of $R\in\M_n$ with $\Ham(R,A)$ and $\Ham(R,B)$.
+
+\begin{lemma}\label{lem:second}
+Put $x(A,B)=(1-2p_n+h(A,B))/{(1-p_n)}^2$. Then
+\[
+\mathbb{P}(Z(M)=\emptyset)\le\mathbb{E}_{A,B}\bigl[x{(A,B)}^{2n-1}\bigr]-1,
+\]
+with $A,B$ independent and uniform on $\M_n$.
+\end{lemma}
+
+\begin{proof}
+A fraction $1-2p_n+h(A,B)$ of the matchings $R$ is Hamiltonian with neither $A$ nor $B$. So
+\[
+\mathbb{E}|Z(M)|^2=\sum_{A,B}{(1-2p_n+h(A,B))}^{2n-1},\qquad\frac{\mathbb{E}|Z(M)|^2}{{(\mathbb{E}|Z(M)|)}^2}=\mathbb{E}_{A,B}\,x{(A,B)}^{2n-1}
+\]
+by Lemma~\ref{lem:first}. The Cauchy\textendash{}Schwarz inequality ${(\mathbb{E}|Z|)}^2\le\mathbb{P}(Z\ne\emptyset)\,\mathbb{E}|Z|^2$ gives $\mathbb{P}(Z=\emptyset)\le\eta/(1+\eta)\le\eta$ with $\eta=\mathbb{E}x^{2n-1}-1$.
+\end{proof}
+
+Put $\Delta(A,B)=h(A,B)/p_n^2-1$. Since $\sum_B|\M_n|h(A,B)=D^2$, $\mathbb{E}_B\,\Delta(A,B)=0$, and we let $\cgen(n)=\mathbb{E}_B\,\Delta{(A,B)}^2$, which does not depend on $A$.
+
+The pair ratio $h/p_n^2$ depends only on the type of $A\cup B$, the multiset $\sigma\vdash n$ of half-lengths of its cycles, a shared edge being a part $1$. For $\sigma\vdash j$ let $\mathcal{K}(\sigma)$ be the number of matchings $R$ of $2j$ points that are Hamiltonian with both matchings of a pair of type $\sigma$, and put $\psi_j=D_j^2/(2j-1)!!{}$ with $D_j=2^{j-1}(j-1)!{}$, so that $h/p_n^2=\mathcal{K}(\sigma)/\psi_n$ and $\psi_{j+1}={(2j)}^2\psi_j/(2j+1)$. Kanunnikov and Vassilieva~\cite[Thm.~5, eq.~(23), and Rem.~1]{KV16} give, at $\alpha=2$, the following two rules.
+\begin{itemize}
+\item \emph{Cycle-type recursion.} Let $j\ge2$ and fix a vertex $v$ in a part $a\ge2$ of $\sigma$. Contracting the edge $\{v,u\}$ of $R$ gives
+\[
+\mathcal{K}(\sigma)=\sum_u \mathcal{K}(\sigma'(u)),
+\]
+over the $2j-3$ allowed partners $u$ of $v$. For $a-1$ of them $\sigma'(u)$ shrinks $a$ to $a-1$, for one partner for each $1\le y\le a-2$ it splits $a$ into $y$ and $a-1-y$, and for the $2b$ vertices of each other part $b$ it merges $a$ and $b$ into $a+b-1$.
+\item \emph{Shared-edge rule.} $\mathcal{K}(\sigma\cup(1))=2|\sigma|\,\mathcal{K}(\sigma)$ for $|\sigma|\ge1$. In the normalization $g=\mathcal{K}/\psi_j$ this reads $g(\sigma\cup(1))=((2j-1)/(2j-2))\,g(\sigma)$ for $\sigma\vdash j-1$.
+\end{itemize}
+
+\begin{lemma}\label{lem:pairratio}
+\leavevmode
+\begin{enumerate}
+\item If $l(A,B)=0$, then $h(A,B)/p_n^2\le9/8$.
+\item If $l(A,B)<\lfloor n/2\rfloor$, then $h(A,B)/p_n^2\le27/16$.
+\item At most $2^{2n}(2n-2\lfloor n/2\rfloor-1)!!{}$ matchings $B$ share at least $\lfloor n/2\rfloor$ edges with a given $A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Put $t_j=9/8-1/(2j)$. We show $\mathcal{K}(\sigma)\le t_j\psi_j$ for every $\sigma\vdash j$, $j\ge2$, with all parts at least $2$, by induction on $j$. For $j=2,3$ the only such types are $(2)$ and $(3)$, with $\mathcal{K}=1\le t_2\psi_2=7/6$ and $\mathcal{K}=4\le t_3\psi_3=184/45$. For $j\ge4$ choose $v$ in a largest part $a$ of $\sigma$ and apply the recursion.
+\begin{itemize}
+\item If $a\ge4$, then $2j-5$ partners give types of size $j-1$ with all parts at least $2$, and the splits $y=1$ and $y=a-2$ give $\nu\cup(1)$ with $\nu\vdash j-2$ of the same kind. So $\mathcal{K}(\sigma)\le(2j-5)t_{j-1}\psi_{j-1}+4(j-2)t_{j-2}\psi_{j-2}$.
+\item If $a=3$ and $\sigma\ne(3)$, then $2j-4$ partners give types of size $j-1$ with all parts at least $2$, and the split $y=1$ gives $\nu\cup(1,1)$ with $\nu\vdash j-3$. So $\mathcal{K}(\sigma)\le(2j-4)t_{j-1}\psi_{j-1}+4(j-2)(j-3)t_{j-3}\psi_{j-3}$.
+\item If $a=2$, then $2j-4$ partners merge two parts into a part $3$, and one shrinks $a$ to $1$. So $\mathcal{K}(\sigma)\le(2j-4)t_{j-1}\psi_{j-1}+2(j-2)t_{j-2}\psi_{j-2}$.
+\end{itemize}
+In each case the right side is at most $t_j\psi_j$. For $a=2$, for instance, this is
+\[
+2(j-2)\,t_{j-1}\psi_{j-1}+2(j-2)\,t_{j-2}\psi_{j-2}\le t_j\psi_j .
+\]
+After the substitution $\psi_{i+1}={(2i)}^2\psi_i/(2i+1)$ the three inequalities are inequalities between rational functions of $j$, and they are formally verified. So $g=\mathcal{K}/\psi_n\le t_n<9/8$ for edge-disjoint pairs.
+
+(2) Let $\sigma=\sigma^\circ\cup(1^l)$ with $\sigma^\circ\vdash n-l$ the parts at least $2$. The shared-edge rule gives $g(\sigma)=\nobreak g(\sigma^\circ)\prod_{i=n-l+1}^n\bigl((2i-1)/(2i-2)\bigr)$, and ${\bigl((2i-1)/(2i-2)\bigr)}^2\le(2i-1)/(2i-3)$, so the square of the product telescopes to at most $(2n-1)/(2n-2l-1)$. With part~(1), ${{(h/p_n^2)}^2(2n-1-2l)\le{(9/8)}^2(2n-1)}$. If $l<\lfloor n/2\rfloor$, then $2l\le n-2$, so $(2n-1)/(2n-1-2l)\le(2n-1)/(n+1)<2$ and $h/p_n^2<(9/8)\sqrt2<27/16$.
+
+(3) A matching $B$ that shares at least $\lfloor n/2\rfloor$ edges with $A$ agrees with $A$ on at least $2\lfloor n/2\rfloor$ vertices. Choose the set of these vertices in at most $2^{2n}$ ways and match the other $2n-2\lfloor n/2\rfloor$ vertices in at most $(2n-2\lfloor n/2\rfloor-1)!!{}$ ways.
+\end{proof}
+
+\begin{proposition}\label{prop:nonvac}
+Let $n\ge100$. If $\cgen(n)\le c/n^2$, then $\mathbb{P}(Z(M)=\emptyset)\le(7c+1/100)/n^2$.
+\end{proposition}
+
+\begin{proof}
+Put $k=2n-1$, $a={(p_n/(1-p_n))}^2$ and $x=x(A,B)=1+a\Delta(A,B)$. Since $\mathbb{E}_{A,B}\Delta=0$, Lemma~\ref{lem:second} gives $\mathbb{P}(Z(M)=\emptyset)\le\mathbb{E}[x^k-1-k(x-1)]$, and for $x\ge0$
+\[
+x^k-1-k(x-1)\le\binom k2{(x-1)}^2\max{(1,x)}^{k-2}.
+\]
+Split the pairs $(A,B)$ by $l(A,B)$. If $l<\lfloor n/2\rfloor$, Lemma~\ref{lem:pairratio}\textup{(2)} gives $x\le1+11a/16$, and $\mathbb{E}\Delta^2=\cgen\le c/n^2$ bounds the contribution of these pairs by $\binom k2a^2{(1+11a/16)}^{k-2}c/n^2$. If $l\ge\lfloor n/2\rfloor$, then $h\le p_n$ gives $x\le1/(1-p_n)$, and by Lemma~\ref{lem:pairratio}\textup{(3)} these pairs form a fraction at most $4^n(2n-2\lfloor n/2\rfloor-1)!!/(2n-1)!!\le4^n/{(n+1)}^{\lfloor n/2\rfloor}$ of all pairs. Hence
+\[
+\mathbb{P}(Z(M)=\emptyset)\le\binom k2\Bigl[a^2{\Bigl(1+\frac{11a}{16}\Bigr)}^{k-2}\frac{c}{n^2}+{(1-p_n)}^{-k}\frac{4^n}{{(n+1)}^{\lfloor n/2\rfloor}}\Bigr].
+\]
+For $n\ge100$, Lemma~\ref{lem:pn} gives $p_n\le1/11$ and $kp_n^2\le3.1416\cdot100/199$, and $p_n/(1-p_n)\le(11/10)p_n$, so $ka\le1.911$. Then $\binom k2a^2\le{(ka)}^2/2\le1.911^2/2$ and ${(1+11a/16)}^{k-2}\le e^{11ka/16}\le\nobreak e^{4/3}\le\nobreak3.8$, so the first term is at most $1.911^2\cdot3.8\,c/(2n^2)\le7c/n^2$. In the second term $\binom k2\le2n^2$, ${(1-p_n)}^{-k}\le{(121/100)}^n$ and ${(n+1)}^{\lfloor n/2\rfloor}\ge10^{n-1}$, so it is at most $20n^2{(121/250)}^n$, which is at most $1/(100n^2)$ because $2000n^4\,121^n\le250^n$ for $n\ge100$.
+\end{proof}
+
+\subsection{The spectral bound on \texorpdfstring{$\cgen$}{c\_gen}}\label{subsec:spectral}
+
+Let $\cH$ be the operator $(\cH g)(R)=\sum_{A:\Ham(A,R)}g(A)$ on $\mathbb{R}^{\M_n}$, of row sum $D$. The pair $(S_{2n},B_n)$, with $B_n$ the stabilizer of a matching, is a Gelfand pair~\cite[\S1.4]{DH02}, and $\mathbb{R}^{\M_n}=\bigoplus_{\nu\vdash n}V_{2\nu}$ with each $V_{2\nu}$ irreducible and occurring once~\cite[\S1]{Srinivasan20}. For $\sigma\vdash n$ let $\omega_\nu(\sigma)$ be the value of the zonal spherical function of $V_{2\nu}$ on pairs of type $\sigma$. Since $\cH$ commutes with $S_{2n}$ and the type of a Hamiltonian pair is $(n)$, $\cH/D$ acts on $V_{2\nu}$ by $\omega_\nu((n))$~\cite[Ch.~VII, \S2]{Macdonald95}. The constants are $V_{2(n)}$.
+
+\begin{proposition}\label{prop:levelone}
+Let $n\ge2$ and $E_1(A,B)=\bigl(2l(A,B)-2n/(2n-1)\bigr)/\bigl(4(n-1)(2n-5)!!\bigr)$. Then $E_1$ is a symmetric idempotent orthogonal to the constants, of trace $d_1=n(2n-3)$, and $\cH E_1=\lambda_1 E_1$ with $\lambda_1=-D/(2(n-1))$.
+\end{proposition}
+
+\begin{proof}
+Put $\mathrm{sh}(A,B)=2l(A,B)$, the number of vertices at which $A$ and $B$ agree, and $\bar s=\nobreak2n/(2n-1)$, the mean of $\mathrm{sh}(A,\cdot)$. Then $E_1=(\mathrm{sh}-\bar s)/m_1$ with $m_1=4(n-1)(2n-5)!!{}$. The proof rests on three sums, each a count over vertices.
+\begin{align*}
+\textstyle\sum_C\mathrm{sh}(A,C)&=2n\,(2n-3)!!,\\
+\textstyle\sum_C\mathrm{sh}(A,C)\,\mathrm{sh}(C,B)&=2\,\mathrm{sh}(A,B)\,(2n-3)!!\\
+&\quad+\bigl(2n(2n-4)+2\,\mathrm{sh}(A,B)\bigr)(2n-5)!!,\\
+\textstyle\sum_C[\Ham(A,C)]\,\mathrm{sh}(C,B)&=\bigl(2n-\mathrm{sh}(A,B)\bigr)D/(2n-2).
+\end{align*}
+For the first, a vertex $x$ has $A(x)=C(x)$ for $(2n-3)!!{}$ matchings $C$. For the second, the pair $(x,y)$ contributes the number of $C$ with $C(x)=A(x)$ and $C(y)=B(y)$, which is $(2n-3)!!{}$ when $\{x,A(x)\}=\{y,B(y)\}$, $(2n-5)!!{}$ when these edges are disjoint and $0$ otherwise. There are $2\,\mathrm{sh}(A,B)$ pairs of the first kind and $2n(2n-4)+2\,\mathrm{sh}(A,B)$ of the second. For the third, a vertex $y$ with $B(y)=A(y)$ contributes nothing, since a common edge is a component of $A\cup C$. For each of the other $2n-\mathrm{sh}(A,B)$ vertices $y$, contracting $\{y,B(y)\}$ as in the proof of Lemma~\ref{lem:hamcount} shows that $D/(2n-2)$ of the Hamiltonian partners $C$ of $A$ have $C(y)=B(y)$.
+
+The kernel $E_1$ is symmetric because $\mathrm{sh}$ is. The first sum and $|\M_n|=(2n-1)(2n-3)!!{}$ give $\sum_{C}E_1(A,C)=(2n(2n-3)!!{}-\bar s|\M_n|)/m_1=0$, so $E_1$ is orthogonal to the constants. Expanding $\sum_C(\mathrm{sh}(A,C)-\bar s)(\mathrm{sh}(C,B)-\bar s)$ with the first two sums gives $m_1(\mathrm{sh}(A,B)-\bar s)$, and dividing by $m_1^2$ gives $E_1^2=E_1$. The third sum gives
+\[
+\textstyle\sum_C[\Ham(A,C)]E_1(C,B)=D\bigl((2n-\mathrm{sh}(A,B))/(2n-2)-\bar s\bigr)/m_1=\lambda_1E_1(A,B),
+\]
+since $2n=\bar s(2n-1)$. Finally $E_1(A,A)=(2n-\bar s)/m_1$, and the trace is $|\M_n|E_1(A,A)=n(2n-3)$.
+\end{proof}
+
+The range of $E_1$ is $V_{2(n-1,1)}$ (proof of Theorem~\ref{thm:leveltwo}).
+
+\begin{definition}\label{def:leveltwo}
+For $\varepsilon>0$, the \emph{level-two bound} $\LT(\varepsilon)$ is the statement $\|\cH g\|_2\le\varepsilon D\|g\|_2$ for every $g$ orthogonal to the constants with $E_1 g=0$.
+\end{definition}
+
+\begin{proposition}\label{prop:cgen}
+Let $n\ge12$. If $\LT(\varepsilon)$ holds and $\varepsilon^2 n^3\le\gamma$, then $\cgen(n)\le(1/6+\gamma)/n^2$. At $\varepsilon=1/(2(n-1)(n-2))$ this gives $\cgen(n)\le1/(4n^2)$.
+\end{proposition}
+
+\begin{proof}
+Split the indicator $\one_B$ of the singleton $\{B\}$ as $1/|\M_n|+E_1(\cdot,B)+r_B$, where $r_B$ is orthogonal to the constants and $E_1r_B=0$. The three terms are orthogonal, $\cH$ multiplies the first by $D$ and the second by $\lambda_1$, and $\cH$ preserves the space of $r_B$. Since $\|E_1(\cdot,B)\|^2=\nobreak E_1(B,B)=\nobreak d_1/|\M_n|$, $\|\cH\one_B\|^2=D$ and $(\cH^2\one_B)(R)=|\M_n|\,h(R,B)$, the two Pythagoras identities read
+\begin{align*}
+D&=\frac{D^2}{|\M_n|}+\frac{\lambda_1^2d_1}{|\M_n|}+\|\cH r_B\|^2,\\
+\|\cH^2\one_B\|^2&=\frac{D^4}{|\M_n|}+\frac{\lambda_1^4d_1}{|\M_n|}+\|\cH^2r_B\|^2.
+\end{align*}
+With $\cgen=|\M_n|\,\|\cH^2\one_B\|^2/D^4-1$, the second identity gives $\cgen=c_1+|\M_n|\,\|\cH^2 r_B\|^2/D^4$ with $c_1=d_1{(\lambda_1/D)}^4=n(2n-3)/(16{(n-1)}^4)$. Under $\LT(\varepsilon)$, applied to $\cH r_B$, and with the first identity,
+\[
+\cgen\le c_1+\varepsilon^2\Bigl(\frac{|\M_n|}{D}-1-\frac{d_1\lambda_1^2}{D^2}\Bigr)\le c_1+\varepsilon^2\frac{|\M_n|}{D}.
+\]
+Here $|\M_n|/D=1/p_n\le n$ by Lemma~\ref{lem:pn}, since $(2n-1)p_n\ge\sqrt{\pi n}-\sqrt\pi/(2\sqrt n)>2$, so the second term is at most $\varepsilon^2 n\le\gamma/n^2$. Also $n^2c_1=n^3(2n-3)/(16{(n-1)}^4)$ decreases in $n$ and is below $1/6$ at $n=12$, so $c_1\le1/(6n^2)$ for $n\ge12$. At $\varepsilon=1/(2(n-1)(n-2))$ we have $\varepsilon^2 n^3\le1/12$ for $n\ge12$, and $1/6+1/12=1/4$.
+\end{proof}
+
+\begin{theorem}\label{thm:leveltwo}
+For $n\ge12$, $\LT\bigl(1/(2(n-1)(n-2))\bigr)$ holds. Equivalently, every $\nu\vdash n$ with $\nu_1\le n-2$ satisfies $|\omega_\nu((n))|\le1/(2(n-1)(n-2))$.
+\end{theorem}
+
+\begin{proof}
+By~\cite[Example~5.3(ii)]{Srinivasan20} the space $V_{2(n-1,1)}$ contains the function $A\mapsto1-(2n-1)[e\in A]$ for a fixed edge $e$. Since $V_{2(n-1,1)}$ is irreducible and $S_{2n}$ is transitive on edges, $V_{2(n-1,1)}$ is spanned by these functions over all edges $e$, so $V_{2(n)}\oplus V_{2(n-1,1)}$ is the space of edge-sum functions $A\mapsto\sum_{e\in A}c_e$. The function $E_1(\cdot,B)$ is affine in $l(\cdot,B)=\sum_{e\in\cdot}[e\in B]$, so it is an edge-sum function, and it is orthogonal to the constants. Hence the range of $E_1$ lies in $V_{2(n-1,1)}$. The range is $S_{2n}$-invariant, since $E_1(A,B)$ depends only on $l(A,B)$, and it is nonzero, since $\operatorname{tr}E_1=n(2n-3)>0$. As $V_{2(n-1,1)}$ is irreducible, the range is $V_{2(n-1,1)}$. So the space of $g$ orthogonal to the constants with $E_1g=0$ is $\bigoplus_{\nu_1\le n-2}V_{2\nu}$, on which $\cH$ acts by $D\omega_\nu((n))$ on each summand, and the two statements are equivalent.
+
+\emph{Step 1, the content product.} By Stanley~\cite[Thm.~5.4]{Stanley89} and~\cite[Ch.~VI, (10.20)]{Macdonald95}, the principal specialization of the Jack polynomial is $J_\nu(1^r;\alpha)=\prod_{(i,j)\in\nu}(r+\alpha(j-1)-(i-1))$. Since $p_k(1^r)=r$, the value $p_\sigma(1^r)$ is $r$ raised to the number of parts of $\sigma$, so the coefficient of $r^1$ is the coefficient of $p_n$ in the power-sum expansion of $J_\nu$, and it equals $\prod_{(i,j)\ne(1,1)}(\alpha(j-1)-(i-1))$. At $\alpha=2$ the Jack polynomial $J_\nu(x;2)$ is the zonal polynomial of $\nu$, and the coefficient of $p_\sigma$ in $J_\nu(x;2)$ is the zonal spherical value $\omega_\nu(\sigma)$ times a factor that depends on $\sigma$ but not on $\nu$~\cite[Ch.~VII, \S2]{Macdonald95},~\cite[\S1.4]{DH02}. So the coefficient of $p_n$ in $J_\nu(x;2)$ is $\omega_\nu((n))$ times a constant independent of $\nu$. At $\nu=(n)$, where $\omega_{(n)}((n))=1$, the product over the boxes $(1,j)$, $2\le j\le n$, is $2^{n-1}(n-1)!{}$, which fixes the constant and gives
+\[
+\omega_\nu((n))=\frac{1}{2^{n-1}(n-1)!}\prod_{(i,j)\in\nu\setminus\{(1,1)\}}\bigl(2(j-1)-(i-1)\bigr).
+\]
+This is the Diaconis\textendash{}Lander formula~\cite[Lemma~4.10]{CLN18}. If $\nu_3\ge2$, then $\nu$ contains the box $(3,2)$, where $2(2-1)-(3-1)=0$, so $\omega_\nu((n))=0$.
+
+\emph{Step 2, the closed form.} If $\nu_3\le1$ and $\nu\ne(n)$, write $\nu=(a,b,1^c)$ with $a\ge b\ge1$ and $a+b+c=n$. Row $1$ contributes $2^{a-1}(a-1)!{}$, row $2$ contributes $-(2b-3)!!{}$, and the boxes of column $1$ below row $2$ contribute ${(-1)}^c(c+1)!{}$, so
+\[
+f(\nu):=|\omega_{(a,b,1^c)}((n))|=\frac{2^{a-1}(a-1)!\,(2b-3)!!\,(c+1)!}{2^{n-1}(n-1)!}.
+\]
+
+\emph{Step 3, moving cells.} Assume $a\le n-2$. Moving a cell from row $2$ to row $1$ when $b\ge2$ gives
+\[
+\frac{f(a,b,1^c)}{f(a+1,b-1,1^c)}=\frac{2b-3}{2a}<1,
+\]
+so these moves increase $f$. They end at $(n-2,2)$, where $f(n-2,2)=1/(4(n-1)(n-2))$, or at a hook $(a,1^j)$ with $a+j=n$ and $j\ge2$. For a hook, moving a cell from column $1$ to row $1$ gives
+\[
+\frac{f(a,1^j)}{f(a+1,1^{j-1})}=\frac{j}{2a}.
+\]
+If $j\le2a$ this ratio is at most $1$, the condition $j\le2a$ persists as $j$ decreases and $a$ increases, and the moves for $j\ge3$ end at $(n-2,1,1)$, where $f(n-2,1,1)=1/(2(n-1)(n-2))$. If $j>2a$, then $j>2n/3$ and
+\[
+f(a,1^j)=\frac{2^{-j}}{\binom{n-1}{j}}\le2^{-2n/3}\le\frac{1}{2(n-1)(n-2)}\qquad(n\ge12).
+\]
+At $n=12$ the last inequality reads $2^{-8}=1/256<1/220$, and the ratio $2^{2n/3}/(2(n-1)(n-2))$ increases with $n$ for $n\ge12$, since it is multiplied by $2^{2/3}(n-2)/n>1$ at each step. This is where $n\ge12$ is needed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{mthm:random}}]
+By Theorem~\ref{thm:leveltwo} and Proposition~\ref{prop:cgen}, $\cgen(n)\le1/(4n^2)$, so Proposition~\ref{prop:nonvac} with $c=1/4$ gives $\mathbb{P}(Z(M)=\emptyset)\le(7/4+1/100)/n^2=(44/25)n^{-2}$. If $K_n\ge0$, Theorem~\ref{thm:aprime} at $K=K_n$ gives the repair bound with failure probability at most $n^{-3/2}$, and if $K_n<0$ the repair bound is vacuous. A union bound finishes the proof.
+\end{proof}
+
+\section{Relativization and size-bias barriers}\label{sec:barriers}
+
+This section proves Theorem~\ref{mthm:barrier}. Arguments for upper bounds on repair radii rest on global facts about the Hamiltonicity events. Examples are probabilities of events of the profile ${(\one[\Ham(P,F_t)])}_t$ of a uniform $P$, among them the density of $Z_n$, and counts of tails by the zero states near them. Each such fact survives a change of the events on a set of small probability that moves few of these counts, provided it holds with slack at least the size of the change (Lemma~\ref{lem:robustfacts}). Definition~\ref{def:robust} makes these facts precise as hypotheses. Section~\ref{subsec:hole} builds, for each $K$, an equivariant event family that satisfies every such fact that holds with slack at least $\delta$, for $\delta$ above the thresholds of Theorem~\ref{thm:nogo}, and has repair radius greater than $K$. We call this a relativization barrier. It rules out every derivation of $N(\cA,G)\le K$ from $\delta$-robust hypotheses that stays valid when the Hamiltonicity family is replaced by another family in the class $\fE_n$ of equivariant event families that satisfies the same hypotheses. Section~\ref{subsec:sizebias} compares the ball count with the lower tail of $X$.
+
+\subsection{Hole families}\label{subsec:hole}
+
+Let $\Gamma=\Aut(\GK_{2n})$, so $\Gamma\cong\AGL(1,\Z/q)$ for $n\ge4$, and let $\Gamma$ act on $\Z/q$ through its action on the factors.
+
+\begin{definition}\label{def:event}
+An \emph{event family} is a tuple $\cA={(A_t)}_{t\in\Z/q}$ of subsets of $\M_n$. Its \emph{zero states} are the matchings in $Z(\cA)=\M_n\setminus\bigcup_t A_t$, and its repair radius is $N(\cA,G)=N(Z(\cA),G)$. It is \emph{equivariant} if $gA_t=A_{g(t)}$ for every $g\in\Gamma$, and $\fE_n$ is the class of equivariant event families. The \emph{Hamiltonicity family} $A_t=\{P:\Ham(P,F_t)\}$ lies in $\fE_n$, and its zero states are $Z_n$.
+\end{definition}
+
+\begin{definition}\label{def:robust}
+Let $\cA$ be the Hamiltonicity family. For an event family $\cA'={(A'_t)}_t$, the \emph{profile} of $P$ in $\cA'$ is $Y_{\cA'}(P)={(\one[P\in A'_t])}_t$, and the \emph{coverage set} of a tail $T$ at radius $K'$ is $Z(\cA')\cap\{P:|T\setminus P|\le K'\}$. Fix a gadget $G$, an integer $K'\ge0$, the \emph{profile radius}, which is the radius of the coverage sets, and $\delta\ge0$. A \emph{hypothesis} is a predicate $\mathsf{H}$ on event families. It is \emph{$\delta$-robust} if $\mathsf{H}(\cA')$ holds for every $\cA'\in\fE_n$ such that a uniform $P$ has $Y_{\cA'}(P)\ne Y_{\cA}(P)$ with probability at most $\delta$ and such that the radius-$K'$ coverage sets of $\cA'$ and $\cA$ differ on at most $\delta\,(2n-7)!!{}$ tails.
+\end{definition}
+
+Let $P$ be uniform on $\M_n$. We consider two kinds of hypothesis on $\cA'$. The first is a bound
+\[
+|\mathbb{P}(Y_{\cA'}(P)\in E)-c|\le\eta
+\]
+for a set $E$ of profiles and $c,\eta\in\mathbb{R}$. The second says that at least $c\,(2n-7)!!{}$ tails have a radius-$K'$ coverage set in $\cA'$ with property $\mathsf{Q}$, for a property $\mathsf{Q}$ of sets of matchings and $c\in\mathbb{R}$. Such a hypothesis holds for $\cA$ \emph{with slack $\delta$} if it holds for $\cA$ with $\eta-\delta$ in place of $\eta$, or with $c+\delta$ in place of $c$, respectively.
+
+\begin{lemma}\label{lem:robustfacts}
+Every hypothesis of the two kinds above that holds for the Hamiltonicity family with slack $\delta$ is $\delta$-robust.
+\end{lemma}
+
+\begin{proof}
+For the first kind, $|\mathbb{P}(Y_{\cA'}(P)\in E)-\mathbb{P}(Y_\cA(P)\in E)|\le\mathbb{P}(Y_{\cA'}(P)\ne Y_\cA(P))\le\delta$. For the second, the coverage sets of $\cA'$ and $\cA$ differ on at most $\delta\,(2n-7)!!{}$ tails.
+\end{proof}
+
+For $K\ge0$ put
+\[
+\delta_K=|\Gamma|\,\frac{(K+4){(2n)}^{K+3}}{(2n-1)!!}.
+\]
+
+\begin{lemma}\label{lem:hole}
+Let $G$ be a gadget, let $\cZ\subseteq Z_n$ be $\Gamma$-invariant, $K\ge0$, and let $T_0$ be a tail with $|T_0\setminus P|>K$ for every $P\in\cZ$. Let $C(T_0)=\{P:|T_0\setminus P|\le K\}$ be the \emph{cylinder} of $T_0$, let $\mathrm{Rem}$ be the set of zero states outside $\cZ$ that lie in $\bigcup_{g\in\Gamma}gC(T_0)$, and let $A'_t=A_t\cup\mathrm{Rem}$. We call $\cA'$ the \emph{hole family} of $T_0$.
+\begin{enumerate}
+\item $\cA'\in\fE_n$, $Z(\cA')=Z_n\setminus\mathrm{Rem}$, $\cZ\subseteq Z(\cA')$, and every zero state of $\cA'$ is at distance greater than $K$ from $T_0$, so $N(\cA',G)>K$.
+\item A uniform $P$ has $Y_{\cA'}(P)\ne Y_\cA(P)$ with probability at most $|\mathrm{Rem}|/(2n-1)!!\le\delta_K$, because at most $(K+4){(2n)}^{K+3}$ matchings $P$ satisfy $|T_0\setminus P|\le K$.
+\item The radius-$K'$ coverage sets of $\cA'$ and $\cA$ differ on at most $|\Gamma|\sum_{j=0}^{K+K'+3}\binom{n-3}{j}(2j-1)!!{}$ tails.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $\mathrm{Rem}$ is $\Gamma$-invariant because $\cZ$ and $Z_n$ are, so $\cA'$ is equivariant. Adjoining $\mathrm{Rem}$ to every event removes it from the zero states. A zero state of $\cA'$ within $K$ of $T_0$ lies in the orbit of the cylinder and outside $\mathrm{Rem}$, so it lies in $\cZ$, which is impossible. If $Z(\cA')=\emptyset$, then $N(\cA',G)=\infty$. (2) Profiles change only on $\mathrm{Rem}$, which lies in the $|\Gamma|$ images of the cylinder. A matching $P$ with $|T_0\setminus P|\le K$ differs from a fixed completion of $T_0$ on at most $2K+6$ vertices, and Lemma~\ref{lem:ball} with $k=n$ and $K+3$ in place of $K$ bounds their number by $\sum_{j=0}^{K+3}\binom nj(2j-1)!!\le(K+4){(2n)}^{K+3}$. (3) If the coverage set of a tail $T$ changes, then $|T\setminus P|\le K'$ for some $P\in\mathrm{Rem}$, and $|gT_0\setminus P|\le K$ for some $g\in\Gamma$. Fix a completion $Q_g\in\M_n$ of $gT_0$. Then $P$ and $Q_g$ differ on at most $2K+6$ vertices, so $T$ and $Q_g$ differ on at most $2K+2K'+6$ vertices of $V_n\setminus G$, and $|T\setminus Q_g|\le K+K'+3$. Lemma~\ref{lem:ball} with $U=V_n\setminus G$ counts these tails for each $g$.
+\end{proof}
+
+\begin{theorem}\label{thm:nogo}
+Let $G$ be a gadget and $K,K'\ge0$, and let $\delta$ satisfy
+\[
+\delta\ge\delta_K\quad\text{and}\quad\delta\,(2n-7)!!\ge|\Gamma|\sum_{j=0}^{K+K'+3}\binom{n-3}{j}(2j-1)!!.
+\]
+Let $\mathsf{H}$ be a $\delta$-robust hypothesis at profile radius $K'$.
+\begin{enumerate}
+\item In the setting of Lemma~\ref{lem:hole}, $\mathsf{H}(\cA')$ holds.
+\item If $\cZ\subseteq Z_n$ is $\Gamma$-invariant and $|\cZ|(K+1){(2n)}^K<(2n-7)!!{}$, then there is $\cA'\in\fE_n$ with $\cZ\subseteq Z(\cA')$ and $\mathsf{H}(\cA')$ such that $N(\cA',G)>K$.
+\item There is $\cA'\in\fE_n$ with $\mathsf{H}(\cA')$ such that $N(\cA',G)>K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) is Lemma~\ref{lem:hole}\textup{(2)} and~(3). (2) By Theorem~\ref{thm:ballcount} the balls of radius $K$ around $\cZ$ do not cover all tails, so some $T_0$ satisfies the hypothesis of Lemma~\ref{lem:hole}, and the hole family $\cA'$ has the stated properties by part~(1) and Lemma~\ref{lem:hole}\textup{(1)}. (3) is (2) with $\cZ=\emptyset$.
+\end{proof}
+
+Lemma~\ref{lem:hole} and Theorem~\ref{thm:nogo} prove Theorem~\ref{mthm:barrier}\textup{(1)}. For $n\ge4$ we have $|\Gamma|<{(2n)}^2$, while Lemma~\ref{lem:ball} bounds the sum in Theorem~\ref{thm:nogo} by $(K+K'+4){(2n)}^{K+K'+3}$. When $K,K'=O(\sqrt n)$, both lower bounds on $\delta$ are at most ${(2n)}^{O(\sqrt n)}/(2n-7)!!=e^{-(1-o(1))n\log n}$, far below the density floor $q_n\ge{(2n)}^{-(4\sqrt n+3)}$ of Theorem~\ref{mthm:sqrt}. Thus $\delta$-robust profile probabilities and coverage counts at radius $K'=O(\sqrt n)$ cannot by themselves prove even $N_n(G)=O(\sqrt n)$. Theorem~\ref{mthm:sqrt} escapes this barrier because Lemma~\ref{lem:chord} certifies $P\notin A_t$ by chord closure inside $F_t$, a certificate that says nothing about $A'_t=A_t\cup\mathrm{Rem}$.
+
+\begin{remark}\label{rem:certtwo}
+Let $\cZ_2(s)$ be the set of zero states $P$ such that, for all but at most $s$ values of $t$, $P\cup F_t$ has a cycle with at most two edges of $P$ (for instance, the completions of the cores of Section~\ref{sec:sqrt} lie in $\cZ_2(0)$). Since an automorphism conjugates $P\cup F_t$ to $gP\cup F_{g(t)}$, $\cZ_2(s)$ is $\Gamma$-invariant, so Theorem~\ref{thm:nogo}\textup{(2)} applies to $\cZ=\cZ_2(s)$ at every radius $K$ where $|\cZ_2(s)|{(K+1)}{(2n)}^K<(2n-7)!!{}$.
+\end{remark}
+
+\subsection{Fixed-depth bottom ratios}\label{subsec:sizebias}
+
+Theorem~\ref{thm:ballcount} turns $N_n(G)\le K$ into the lower bound $q_n\ge1/((K+1)2^{K+3}n^{K+3})$. Since $q_n=\mathbb{P}(X=0)$, this is a statement about the lower tail of $X$, whose mean $\mu_n$ is of order $\sqrt n$ (Lemma~\ref{lem:pn}). So a bounded repair radius forces the bottom of the law of $X$ to be heavy. The bottom ratios measure this. Theorem~\ref{thm:fixed} shows that $N_n(G)\le K$ forces some $\beta_j(n)$ with $j<2K+7$ to be small, and Theorem~\ref{thm:growing} shows that bottom ratios at least $n^{-\theta}$, $\theta<1/2$, at every fixed depth rule out $N_n(G)=O(1)$.
+
+Let $X^s$ be the size-biased version of $X$, $\mathbb{P}(X^s=k)=k\,\mathbb{P}(X=k)/\mu_n$~\cite[\S2]{AGK19},~\cite[(1.2)]{Daly16}. Then $\cS_n(j+1)/\mu_n=\nobreak\mathbb{P}(X^s-1\le j)$, so $\beta_j(n)=\mathbb{P}(X^s-1\le j)/\mathbb{P}(X\le j)$. By Lemma~\ref{lem:pn}, $\mu_n=(2n-1)p_n\ge(\sqrt\pi/2)\sqrt n$. For $n\ge6$, $\cL_n(j)\ge q_n>0$.
+
+\begin{lemma}\label{lem:telescope}
+Let $Y$ be a random variable with values in a finite set of nonnegative integers, with mean $\mu>0$ and $\mathbb{P}(Y=0)>0$. Put $\cL(j)=\mathbb{P}(Y\le j)$, $\cS(j)=\sum_{k\le j}k\,\mathbb{P}(Y=k)$ and $b_j=\cS(j+1)/(\mu\cL(j))$. Then $\cL(0)\mu^J\prod_{j<J}b_j\le J!\,\cL(J)$ for every $J\ge0$. In particular $q_n\mu_n^J\prod_{j<J}\beta_j(n)\le J!{}$.
+\end{lemma}
+
+\begin{proof}
+$\mu b_j\cL(j)=\cS(j+1)\le(j+1)\cL(j+1)$. Multiply over $0\le j<J$.
+\end{proof}
+
+\begin{theorem}\label{thm:fixed}
+If $N_n(G)\le K$ for a gadget $G$, then
+\[
+\prod_{j=0}^{2K+6}\beta_j(n)\le\frac{(2K+7)!\,(K+1)\,2^{K+3}\,{(2/\sqrt\pi)}^{2K+7}}{\sqrt n}
+\]
+and $\min_{0\le j<2K+7}\beta_j(n)\le C_K n^{-1/(4K+14)}$ with
+\[
+C_K={\bigl((2K+7)!\,(K+1)\,2^{K+3}\,{(2/\sqrt\pi)}^{2K+7}\bigr)}^{1/(2K+7)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:ballcount} and $(2n-1)(2n-3)(2n-5)(K+1){(2n)}^K\le(K+1)2^{K+3}n^{K+3}$ give $1\le q_n(K+1)2^{K+3}n^{K+3}$. Lemma~\ref{lem:telescope} at $J=2K+7$ with $\mu_n^J\ge{(\sqrt\pi/2)}^J n^{K+3}\sqrt n$ gives the product bound. If every $\beta_j(n)$, $j<J$, exceeded $C_K n^{-1/(2J)}$, the product would exceed $C_K^J n^{-1/2}$.
+\end{proof}
+
+\begin{theorem}\label{thm:growing}
+Let $\theta<1/2$, and suppose that for every $J$ and every $n_0$ there is $n\ge n_0$ with $\beta_j(n)\ge n^{-\theta}$ for all $j<J$. Then for every $K$ and every $n_0$ there is $n\ge n_0$ such that $N_n(G)>K$ for every gadget $G$. So there are no $K$ and $n_0$ such that every $n\ge n_0$ has a gadget with $N_n(G)\le K$.
+\end{theorem}
+
+\begin{proof}
+Choose an integer $J$ with $(1/2-\theta)J>K+3$ and put $a=(1/2-\theta)J-(K+3)>0$. If $\beta_j(n)\ge n^{-\theta}$ for $j<J$, Lemma~\ref{lem:telescope} gives $q_n\le J!\,{(2/\sqrt\pi)}^J n^{-(1/2-\theta)J}$. If also $N_n(G)\le K$, then $1\le q_n(K+1)2^{K+3}n^{K+3}\le C/n^a$ with $C=J!\,{(2/\sqrt\pi)}^J(K+1)2^{K+3}$, which fails once $n^a>C$.
+\end{proof}
+
+The proof of Theorem~\ref{thm:growing} uses a depth $J$ with $(1/2-\theta)J>K+3$, which grows with $K$ and with $1/(1/2-\theta)$. Theorems~\ref{thm:fixed} and~\ref{thm:growing} prove Theorem~\ref{mthm:barrier}\textup{(2)} and~(3).
+
+Typical families of $2n-1$ perfect matchings satisfy $N(M,G)\ge K_n+1$ with $K_n$ of order $\sqrt n/\log n$, whereas for $\GK_{2n}$ at prime $q=2n-1\ge11$ the proved bounds are $2\le\nobreak N_n(G_0)\le\nobreak8\lceil\sqrt{2n-1}\,\rceil$, and the factor tail satisfies $\rho(T(q))\le5$ when $q\ge17$. The order of growth of $N_n(G_0)$ remains open.
+
+\appendix
+
+\section{Lean index}\label{app:lean}
+
+The repository HP is \texttt{valarauca/ham\_pairings} at commit \texttt{dead080}, which requires Mathlib for Lean~v4.35.0. HS is \texttt{valarauca/ham-spin} at commit \texttt{cfe1b55}. The lake manifest of HP at \texttt{dead080} pins HS at \texttt{87df892}. HP imports the directories \texttt{core} and \texttt{clifford} of the repository HS\@. Between \texttt{87df892} and \texttt{cfe1b55} the Lean sources of HS gain the two files \texttt{PureSpinor.lean} and \texttt{SelfDualCode.lean}, two import lines in \texttt{clifford/Clifford.lean} and new entries in \texttt{AxiomCheck.lean}, and no declaration that HP uses changes. The Wallis bounds of Lemma~\ref{lem:pn} are the Mathlib lemmas \lean{Real.Wallis.le\_W} and \lean{Real.Wallis.W\_le}, at the Mathlib commit \texttt{56a0058} that the lake manifest of HP pins.
+
+Lean names are given without the namespace prefixes \texttt{Pairing}, \texttt{Pairing.PerfectMatching}, \texttt{Pairing.RoundRobin.Canonical} and \texttt{Pairing.RoundRobin.Covering}, and the Lean files write \texttt{m} for the number written $n$ here, so that $|V_n|=2m$, and \texttt{n} for $q=2n-1$. The bottom ratio $\beta_j(n)$ is \texttt{hamBottomRatio m j}. The two declarations named \lean{card\_ham\_le} are told apart by the last part of their namespace, as \lean{Covering.card\_ham\_le} and \lean{PerfectMatching.card\_ham\_le}. In the files of Section~\ref{subsec:ktwo} the parameter of a tail edge is \texttt{x} in the original labels, $\{s_0+x,s_0-x\}$, so that the centered label of the edge is $2x$, written \texttt{X}. An entry \emph{paper only} marks a statement without a formal counterpart.
+
+The tables of Section~\ref{sec:factor} are in the directory \texttt{repair/Repair/LowerBound} of HP\@. The files \texttt{Seven.lean} (the circle cells for $e_\infty$ and their walk), \texttt{SevenSmall.lean} (the multipliers at $q=11,17,19,23$), \texttt{Cert.lean} (the certificate disks), \texttt{LineTable.lean} (the $844$ short lines), \texttt{LineTableBig.lean} (the $2356$ lines of the long line table), \texttt{LineSmallTable.lean} (the small table) and \texttt{ZeroCore.lean} (the table of Theorem~\ref{thm:kone}) hold the tables. The files \texttt{Line.lean}, \texttt{LineSmall.lean}, \texttt{Eight.lean}, \texttt{Lattice.lean}, \texttt{KTwo.lean} and \texttt{KTwoAll.lean} hold the checkers and the lemmas that use them.
+
+The file \texttt{AxiomCheck.lean} of HP prints the axioms of $1173$ declarations. Run at commit \texttt{dead080}, it reports that each of them depends on at most the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and none on \lean{sorryAx}. Of the theorems in the table below, it does not print \lean{card\_ham\_eq}, \lean{PSL211.D\_swaps\_sides}, \lean{familyRepairBound\_hamEvent\_iff} and \lean{FactorCap.not\_farey\_hit\_of\_coprime} of HP, nor \lean{not\_ham\_glue} of HS, which the file \texttt{AxiomCheck.lean} of HS at \texttt{cfe1b55} does not print either. Checked separately at the same commit, these five also depend on at most the same three axioms. The other names in the table that it does not print are definitions and the two Mathlib lemmas.
+
+\begingroup
+\footnotesize
+\setlength{\LTleft}{0pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.60\linewidth}>{\raggedright\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.10\linewidth}@{}}
+\toprule
+Statement & Lean declarations & Repo & SHA\\
+\midrule
+\endhead%
+Def.~\ref{def:zero} & \lean{IsZeroState}, \lean{ZeroState}, \lean{zeroCount} & HS & cfe1b55\\
+Def.~\ref{def:repair} & \lean{tailDist}, \lean{RepairBound}, \lean{RandomFamily.RepairBoundFor} & HP & dead080\\
+Rem.~\ref{rem:gadget} & paper only & & \\
+Prop.~\ref{prop:small} & paper only, proved by exhaustion with \texttt{zero\_states\_small.py} & & \\
+Def.~\ref{def:blocks} & \lean{Blocks}, \lean{IsZeroForcing} & HP & dead080\\
+Lemma~\ref{lem:forcing} & \lean{isZeroForcing\_of\_blocks} & HP & dead080\\
+Lemma~\ref{lem:forcing} & \lean{not\_ham\_glue} & HS & cfe1b55\\
+Prop.~\ref{prop:witness} & \lean{sixMatching}, \lean{blocks\_sixMatching}, \lean{stdMatching}, \lean{blocks\_stdMatching}, \lean{exists\_zeroForcing}, \lean{nonempty\_zeroState} & HP & dead080\\
+Def.~\ref{def:sub} & \lean{Subordinate} & HP & dead080\\
+Lemma~\ref{lem:pullback} & \lean{factor\_subordinate}, \lean{pullback\_invariant} & HP & dead080\\
+Thm.~\ref{thm:cover} & \lean{ham\_proj}, \lean{Covering.card\_ham\_le}, \lean{isUnit\_sub\_of\_ham}, \lean{isZeroState\_of\_subordinate}, \lean{isZeroState\_of\_subordinate\_canonical}, \lean{blocks\_lift} & HP & dead080\\
+Rem.~\ref{rem:notmono} & \lean{Witness.rho\_not\_monotone}, \lean{Witness.two\_le\_tailDist\_baseTail}, \lean{Witness.tailDist\_baseZero}, \lean{Witness.tailDist\_liftZero}, \lean{Witness.not\_subordinate\_liftZero} & HP & dead080\\
+Lemma~\ref{lem:ball} & \lean{card\_tailDist\_le}, \lean{sum\_choose\_mul\_doubleFactorial\_le} & HP & dead080\\
+Thm.~\ref{thm:ballcount} & \lean{repair\_count}, \lean{doubleFactorial\_le\_zeroCount\_mul}, \lean{density\_ge}, \lean{class\_count}, \lean{RandomFamily.doubleFactorial\_le\_card\_zeroStates\_mul} & HP & dead080\\
+Prop.~\ref{prop:census} & \lean{PSL211.zeroCount\_six}, \lean{PSL211.isZeroState\_iff}, \lean{WittSix.range\_zSix}, \lean{WittSix.pBase\_mate}, \lean{WittSix.pTwo\_eq\_zeroState}, \lean{WittSix.mu\_smul\_zBase} & HP & dead080\\
+Rem.~\ref{rem:orbits} & \lean{WittSix.range\_oSeven}, \lean{WittSix.oSeven\_injective}; the count of three orbits is deduced on paper from these, and the identification with~\cite[Example~5.1]{BK26} is paper only & HP & dead080\\
+Prop.~\ref{prop:halves} & \lean{PSL211.sideA} (this is $Z_6^+$, and $Z_6^-$ is its complement), \lean{PSL211.card\_sideA}, \lean{PSL211.keepsSides\_of\_mem\_closure}, \lean{PSL211.exists\_mem\_closure\_smul\_eq}, \lean{PSL211.mate\_ne\_of\_side}, \lean{PSL211.exists\_mate\_eq\_of\_side}, \lean{PSL211.D\_swaps\_sides} & HP & dead080\\
+Thm.~\ref{thm:pgl} & \lean{PSL211.S\_not\_mem\_autGroup}, \lean{PSL211.card\_closure\_TS}, \lean{PSL211.mem\_closure\_TS\_iff}, \lean{PSL211.card\_closure\_TSD}, \lean{PSL211.mem\_closure\_TSD\_iff}, \lean{PSL211.closure\_le\_symZero}; the maps $\tau,\iota,d_2$ are \lean{PSL211.T}, \lean{PSL211.S}, \lean{PSL211.D} & HP & dead080\\
+Rem.~\ref{rem:ck} & paper only,~\cite[Thm.~1]{CK93} & & \\
+Thm.~\ref{thm:witt} & \lean{WittSix.wittBridge\_six}, \lean{WittSix.finrank\_zeroSpan}, \lean{WittSix.zeroSpan\_le\_orthogonal}, \lean{WittSix.finrank\_oSevenSpan}, \lean{WittSix.oSevenSpan\_eq\_orthogonal}, \lean{WittSix.zeroSpan\_eq\_orthogonal}, \lean{WittSix.rrSpan\_le\_oSevenSpan}, \lean{WittSix.rrSpan\_le\_orthogonal\_zeroSpan}, \lean{finrank\_rrSpan\_of\_four\_le}; in~(3), the codimension and the equality $\Phi\cap R{(\cO_7)}^\perp=\varphi(Z_6)$ are deduced on paper from these and the next row & HP & dead080\\
+Thm.~\ref{thm:witt} & \lean{isZeroState\_iff\_mem\_orthogonal\_rrSpan} & HS & cfe1b55\\
+Lemma~\ref{lem:greedy} & \lean{exists\_greedy} & HP & dead080\\
+Lemma~\ref{lem:surgery} & \lean{exists\_repair}, \lean{exists\_zeroState\_repair} & HP & dead080\\
+Lemma~\ref{lem:chord} & \lean{SumCover.blocks\_baseCore}, in the case used in Proposition~\ref{prop:sumcover}, chords of distinct centers & HP & dead080\\
+Prop.~\ref{prop:sumcover} & \lean{SumCover.no\_conflict}, \lean{SumCover.isPartialMatching\_baseCore}, \lean{SumCover.mem\_openFactors\_or}, \lean{SumCover.card\_baseCore\_add\_le}, \lean{SumCover.exists\_sumCover\_core}, \lean{exists\_zeroForcing\_core} & HP & dead080\\
+Thm.~\ref{thm:sqrt} & \lean{repair\_bound}, \lean{repairBound} & HP & dead080\\
+Cor.~\ref{cor:weakdensity} & \lean{doubleFactorial\_le\_zeroCount\_mul\_pow\_repair}, \lean{density\_ge\_repair\_rpow} & HP & dead080\\
+Lemma~\ref{lem:hamcount} & \lean{PerfectMatching.card\_ham\_le}, \lean{card\_ham\_eq} & HP & dead080\\
+Prop.~\ref{prop:partial} & \lean{doubleFactorial\_le\_zeroCount\_add} & HP & dead080\\
+Lemma~\ref{lem:nearcore} & \lean{NearCore.exists\_add\_eq}, \lean{card\_nearCore\_le\_sqrt}, \lean{blocks\_nearCore}, \lean{card\_openFactors\_le} & HP & dead080\\
+Thm.~\ref{thm:density} & \lean{twentyfour\_mul\_le}, \lean{doubleFactorial\_le\_pow\_mul}, \lean{doubleFactorial\_le\_zeroCount\_mul\_pow\_of\_le}, \lean{doubleFactorial\_le\_pow\_of\_le}, \lean{doubleFactorial\_le\_zeroCount\_mul\_pow}, \lean{density\_ge\_rpow} & HP & dead080\\
+\S\ref{subsec:factortail} & \lean{FactorCap.capCenter}, \lean{FactorCap.factorTail}, \lean{FactorCap.capAffine} & HP & dead080\\
+Lemma~\ref{lem:segments} & in the cases used in Section~\ref{sec:factor}, \lean{zigPos}, \lean{not\_ham\_of\_segments} (the non-Hamiltonian direction, as used in Proposition~\ref{prop:unit}), \lean{LowerBound.sameCycle\_of\_arcs}, \lean{LowerBound.ham\_of\_realCell7} and \lean{LowerBound.ham\_of\_realCell8} (the Hamiltonian direction for the cases $e=e_\infty$ and $e=e_x$ of Section~\ref{subsec:ktwo} at prime $q$, proved through the permutation $\Psi$ of Lemma~\ref{lem:theoremS}) & HP & dead080\\
+Lemma~\ref{lem:cells} & in the cases used in Section~\ref{sec:factor}, \lean{FactorCap.not\_farey\_hit\_of\_coprime}, \lean{LowerBound.cellWitOK7\_spec}, \lean{LowerBound.diskOK\_spec}, \lean{LowerBound.lineWitOK\_spec}, one for each kind of region & HP & dead080\\
+Def.~\ref{def:cap} & \lean{FactorCap.capMatching}, \lean{FactorCap.capState} & HP & dead080\\
+Lemma~\ref{lem:nonunit} & \lean{FactorCap.not\_ham\_capMatching\_of\_not\_isUnit} & HP & dead080\\
+Prop.~\ref{prop:unit} & \lean{FactorCap.not\_ham\_capMatching}, \lean{FactorCap.exists\_checked\_cell} & HP & dead080\\
+Thm.~\ref{thm:cap} & \lean{FactorCap.isZeroState\_capMatching\_of\_coprime}, \lean{FactorCap.tailDist\_capState}, \lean{FactorCap.factorTail\_cap\_of\_coprime} & HP & dead080\\
+Lemma~\ref{lem:theoremS} & \lean{RoundRobin.ham\_factor\_iff\_sameCycle} & HP & dead080\\
+Thm.~\ref{thm:kone} & \lean{LowerBound.sameCycle\_of\_arcs}, \lean{LowerBound.exists\_ham\_of\_agree}, \lean{LowerBound.ordFour}, \lean{LowerBound.ordEight}, \lean{LowerBound.coverGoal\_table}, \lean{one\_le\_tailDist\_factorTail}, \lean{not\_repairBound\_zero} & HP & dead080\\
+Lemma~\ref{lem:hermite} & \lean{LowerBound.exists\_shortVector}, \lean{LowerBound.exists\_eq\_smul\_add\_of\_inLattice}, \lean{LowerBound.dvd\_cross\_of\_inLattice}; in~(4), the spacing $1/\ell$ and the step are paper only & HP & dead080\\
+Lemma~\ref{lem:disk} & \lean{LowerBound.exists\_inLattice\_dist\_lt} & HP & dead080\\
+Thm.~\ref{thm:ktwo} & \lean{two\_le\_tailDist\_factorTail}, \lean{two\_le\_tailDist\_factorTail\_of\_ne}, \lean{LowerBound.shortVector\_or\_forall\_disk}, \lean{LowerBound.threshold\_two\_one\_three\_seven}, \lean{LowerBound.exists\_ham\_finite}, \lean{LowerBound.exists\_cell7}, \lean{LowerBound.exists\_cell7\_small}, \lean{LowerBound.exists\_cert8}, \lean{LowerBound.lineGood\_of\_le\_900}, \lean{LowerBound.lineGood\_of\_le\_2468}, \lean{LowerBound.lineGoodAt\_of\_lt\_1177} & HP & dead080\\
+Rem.~\ref{rem:thirteen} & paper only, proved by exhaustion with \texttt{repair\_radius\_small.py} & & \\
+Prop.~\ref{prop:thirteen} & \lean{two\_le\_tailDist\_tail7}, \lean{not\_repairBound\_one\_seven} & HP & dead080\\
+Cor.~\ref{cor:ktwo} & \lean{not\_repairBound\_one\_of\_prime} & HP & dead080\\
+Rem.~\ref{rem:smallradii} & paper only, proved by exhaustion with \texttt{repair\_radius\_small.py} & & \\
+Lemma~\ref{lem:pn} & \lean{card\_ham\_eq}, \lean{prob\_hamEvent\_eq}, \lean{mul\_sq\_sum\_prob\_hamEvent}, \lean{sub\_le\_sum\_prob\_hamEvent}, \lean{sum\_prob\_hamEvent\_le} & HP & dead080\\
+Lemma~\ref{lem:pn} & \lean{Real.Wallis.le\_W}, \lean{Real.Wallis.W\_le} & Mathlib & 56a0058\\
+Lemma~\ref{lem:first} & \lean{RandomFamily.sum\_card\_zeroStates} & HP & dead080\\
+Thm.~\ref{thm:aprime} & \lean{RandomFamily.kAPrime}, \lean{RandomFamily.corollaryAPrime\_good} & HP & dead080\\
+Lemma~\ref{lem:second} & \lean{RandomFamily.sum\_card\_zeroStates\_sq}, \lean{RandomFamily.sq\_sum\_card\_zeroStates\_le}, \lean{RandomFamily.card\_emptyFamilies\_le} & HP & dead080\\
+Lemma~\ref{lem:pairratio} & \lean{jointCount\_eq\_k2Count}, \lean{k2Count\_cons\_one}, \lean{k2Count\_le\_betaK}, \lean{betaK\_step\_four}, \lean{betaK\_step\_three}, \lean{betaK\_step\_two}, \lean{jointCount\_div\_psiK\_sq\_le}, \lean{RandomFamily.card\_agree\_ge\_le} & HP & dead080\\
+Prop.~\ref{prop:nonvac} & \lean{RandomFamily.sum\_sq\_delta\_eq}, \lean{RandomFamily.card\_emptyFamilies\_le\_of\_cGen}, \lean{RandomFamily.card\_emptyFamilies\_le\_hundred} & HP & dead080\\
+Prop.~\ref{prop:levelone} & \lean{sum\_shared2}, \lean{sum\_shared2\_mul}, \lean{sum\_hamInd\_shared2}, \lean{levelOneKer\_comm}, \lean{sum\_levelOneKer}, \lean{levelOneKer\_mul\_self}, \lean{hamMat\_levelOneKer}, \lean{sum\_levelOneKer\_self} & HP & dead080\\
+Def.~\ref{def:leveltwo} & \lean{LevelTwoBound} & HP & dead080\\
+Prop.~\ref{prop:cgen} & \lean{sum\_hamApply\_restVec\_sq}, \lean{cGen\_eq\_levelOne\_add}, \lean{card\_pm\_le\_mul\_hamDeg}, \lean{RandomFamily.cGen\_le\_of\_levelTwoBound}, \lean{RandomFamily.cGen\_le\_quarter\_of\_levelTwo} & HP & dead080\\
+Thm.~\ref{thm:leveltwo} & paper only, a hypothesis in Lean & & \\
+Thm.~\ref{mthm:random} & \lean{RandomFamily.card\_emptyFamilies\_le\_hundred\_of\_levelTwo}, \lean{RandomFamily.nonvacuity\_corollaryAPrime\_of\_levelTwo}, with Thm.~\ref{thm:leveltwo} as hypothesis & HP & dead080\\
+Def.~\ref{def:event} & \lean{IsEquivFamily}, \lean{isEquivFamily\_hamEvent}, \lean{familyRepairBound\_hamEvent\_iff} & HP & dead080\\
+Def.~\ref{def:robust} & \lean{IsRobust}, \lean{coverChange} & HP & dead080\\
+Lemma~\ref{lem:robustfacts} & \lean{isRobust\_law}, \lean{isRobust\_coverage} & HP & dead080\\
+Lemma~\ref{lem:hole} & \lean{Obstruction.holeFamily}, \lean{holeSet}, \lean{hole}, \lean{card\_ball\_tail\_le}, \lean{prob\_holeSet\_le}, \lean{card\_coverage\_change\_le\_of\_radius} & HP & dead080\\
+Thm.~\ref{thm:nogo} & \lean{hole\_isRobust}, \lean{ngA\_c}, \lean{ngA\_d} & HP & dead080\\
+Rem.~\ref{rem:certtwo} & \lean{certTwoClass}, \lean{smul\_mem\_certTwoClass\_iff}, \lean{ngA\_c\_certTwo} & HP & dead080\\
+Lemma~\ref{lem:telescope} & \lean{SizeBias.IsLaw.cdf\_zero\_mul\_pow\_mul\_prod\_le}, \lean{hamLaw\_zero\_mul\_pow\_mul\_prod\_le} & HP & dead080\\
+Thm.~\ref{thm:fixed} & \lean{one\_le\_hamLaw\_zero\_mul}, \lean{prod\_hamBottomRatio\_le}, \lean{exists\_hamBottomRatio\_le} & HP & dead080\\
+Thm.~\ref{thm:growing} & \lean{hamLaw\_zero\_le\_of\_le\_hamBottomRatio}, \lean{not\_repairBound\_of\_le\_hamBottomRatio}, \lean{not\_boundedRadius\_of\_le\_hamBottomRatio} & HP & dead080\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section*{Acknowledgments}
+
+This paper was produced with AI assistance (Claude Opus 5.5).
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}
