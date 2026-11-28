@@ -85,3 +85,4 @@ import Repair.LowerBound.KTwoAll
 import Repair.P1FSpan
 import Repair.TriplyEven
 import Repair.MinWeight
+import Repair.TwoAdicWeight
