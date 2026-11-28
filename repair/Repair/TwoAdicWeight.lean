@@ -25,14 +25,19 @@ d6e5620), checked in `results/parity-apps-factcheck-contra.md` §3 (d6e5620), in
 * (i) `sum_fpForm_edgeStarW`, `sum_H_contract` : the contraction-sum identity
   `Σ_x H[P/vx, R/vx] = (m - 1) H[P, R]` over `𝔽₂`, the terms with `vx ∈ P ∪ R` being `0`.
 * (ii) `starQuad`, `starQuad_eq_of_even`, `starQuad_eq_zero_of_odd` :
-  `Q̂(u) = Σ_(x ≠ v) Q_(m-1)(y_vx(u))` equals `Q` for even `m` and `0` for odd `m`.
+  `Q̂(u) = Σ_(x ≠ v) Q_(m-1)(y_vx(u))` equals `Q` for even `m` and `0` for odd `m`, for any forms
+  `q_x` with polar form `fpForm` vanishing on fingerprints. `exists_quad_family` : such `q_x` exist
+  for `m ≥ 5`.
 * (iii) `card_eq_sum_card_edgeStarW` : `wt_m(u) = Σ_x wt_(m-1)(y_vx(u))`. `WeightLaw V` is
-  `wt ≡ 8Q (mod 16)` on `W V`. `weightLaw_of_even` lifts it from `m - 1` to even `m`,
-  `sixteen_dvd_card_of_odd` turns it into `16 ∣ wt` at odd `m`.
+  `wt ≡ 8Q (mod 16)` on `W V`. `card_modEq_starQuad` : the law at `m - 1` gives `wt ≡ 8Q̂`.
+  `weightLaw_of_even` lifts it to even `m`, and `sixteen_dvd_card_of_odd` turns it into `16 ∣ wt`
+  at odd `m`.
 * The `m = 5` base `WeightLawFive` is carried as a hypothesis, stated on `Fin 10` with
-  `hamQuad 0 1 2`, and `weightLaw_of_card_eq_ten` transports it to every `|V| = 10`.
-  `weightLaw_of_card_eq_twelve` : `wt ≡ 8Q (mod 16)` at `m = 6`.
-  `sixteen_dvd_card_apply_eq_one`, `sixteen_dvd_card_fpForm_eq_one` : `16 ∣ wt` for every `m ≥ 7`.
+  `hamQuad 0 1 2`. `weightLawFive_iff` : it is exactly `WeightLaw (Fin 10)`, and
+  `weightLaw_of_card_eq_ten` transports it to every `|V| = 10`. Given it,
+  `weightLaw_of_card_eq_twelve` and `card_modEq_hamQuad_of_card_eq_twelve` : `wt ≡ 8Q (mod 16)` at
+  `m = 6`, and `sixteen_dvd_card_apply_eq_one`, `sixteen_dvd_card_fpForm_eq_one` : `16 ∣ wt` for
+  every `m ≥ 7`.
 -/
 
 namespace Pairing.PerfectMatching
@@ -474,5 +479,241 @@ theorem starQuad_eq_zero_of_odd {m : ℕ} (hV : Fintype.card V = 2 * m) (h3 : 2 
   | smul c f _ hf => rw [QuadraticMap.map_smul, hf, smul_zero]
 
 end StarQuad
+
+section Weight
+
+/-- `|V ∖ {v, R(v)}| = 2(m - 1)` for `|V| = 2m`. -/
+theorem card_compl_pair_mate {m : ℕ} (hV : Fintype.card V = 2 * m) (R : PerfectMatching V)
+    (v : V) : #(({v, R.mate v} : Finset V)ᶜ) = 2 * (m - 1) := by
+  rw [card_compl, card_pair (R.mate_ne v).symm, hV]
+  omega
+
+/-- For `|V| = 2m ≥ 2` and `v ∈ V` there are matchings `R_w ∋ vw` for every `w ≠ v`: conjugate one
+matching `P` by `(P(v) w)`. -/
+theorem exists_mate_eq_family {m : ℕ} (hV : Fintype.card V = 2 * m) (v : V) :
+    ∃ R : V → PerfectMatching V, ∀ w ∈ univ.erase v, (R w).mate v = w := by
+  have hpos : 0 < Fintype.card (PerfectMatching V) := by
+    rw [card_eq_doubleFactorial hV]
+    exact Nat.doubleFactorial_pos _
+  obtain ⟨P⟩ := Fintype.card_pos_iff.mp hpos
+  refine ⟨fun w ↦ swap (P.mate v) w • P, fun w hw ↦ ?_⟩
+  have hwv : v ≠ w := (ne_of_mem_erase hw).symm
+  rw [smul_mate, swap_inv, swap_apply_of_ne_of_ne (P.mate_ne v).symm hwv, swap_apply_left]
+
+/-- `wt_m(u) = Σ_(w ≠ v) wt_(m-1)(y_vw(u))` for matchings `R_w ∋ vw` (`card_eq_sum_card_mate`,
+`card_filter_mate_eq`, ham_pairings main 253909e). -/
+theorem card_eq_sum_card_edgeStarW (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatching V)
+    (hR : ∀ w ∈ univ.erase v, (R w).mate v = w) (u : W V) :
+    #{P | (u : PerfectMatching V → F₂) P = 1} =
+      ∑ w ∈ univ.erase v, #{X | (edgeStarW (R w) v h3 u :
+        PerfectMatching (({v, (R w).mate v} : Finset V)ᶜ : Finset V) → F₂) X = 1} := by
+  rw [card_eq_sum_card_mate v]
+  refine sum_congr rfl fun w hw ↦ ?_
+  conv_lhs => rw [← hR w hw]
+  exact card_filter_mate_eq (R w) rfl _
+
+private theorem sum_modEq {ι : Type*} (s : Finset ι) {f g : ι → ℕ} {n : ℕ}
+    (h : ∀ i ∈ s, f i ≡ g i [MOD n]) : ∑ i ∈ s, f i ≡ ∑ i ∈ s, g i [MOD n] := by
+  unfold Nat.ModEq
+  rw [sum_nat_mod, sum_congr rfl fun i hi ↦ (h i hi : f i % n = g i % n), ← sum_nat_mod]
+
+private theorem sum_eight_mul_val_modEq {ι : Type*} (s : Finset ι) (a : ι → F₂) :
+    ∑ i ∈ s, 8 * (a i).val ≡ 8 * (∑ i ∈ s, a i).val [MOD 16] := by
+  rw [← mul_sum]
+  refine Nat.ModEq.mul_left' 8 (n := 2) ?_
+  rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_sum]
+  simp only [ZMod.natCast_zmod_val]
+
+/-- `wt ≡ 8Q (mod 16)` on `W V`: for every quadratic form `Q` with polar form `fpForm` vanishing on
+fingerprints (`existsUnique_quadraticForm`, ham-spin c7b3809), every `u ∈ W V` has
+`#{P | u(P) = 1} ≡ 8 Q(u) (mod 16)`. This is Theorem 4.2 of `results/parity-apps-contra.md`
+(organize-archive d6e5620) at one `V`. -/
+def WeightLaw (V : Type*) [Fintype V] [DecidableEq V] : Prop :=
+  ∀ Q : QuadraticForm F₂ (W V), QuadraticMap.polarBilin Q = fpForm → (∀ P, Q (rowW P) = 0) →
+    ∀ u : W V, #{P | (u : PerfectMatching V → F₂) P = 1} ≡ 8 * (Q u).val [MOD 16]
+
+/-- The step `m - 1 → m` of `results/parity-apps-contra.md` Theorem 4.2 (organize-archive
+d6e5620): if `wt ≡ 8 q_w (mod 16)` on each `W (V ∖ {v, w})`, then `wt ≡ 8 Q̂ (mod 16)` on `W V`,
+since `wt_m(u) = Σ_w wt_(m-1)(y_vw(u))` and `8a mod 16` depends only on `a mod 2`. -/
+theorem card_modEq_starQuad (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatching V)
+    (hR : ∀ w ∈ univ.erase v, (R w).mate v = w)
+    (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)))
+    (hlaw : ∀ w ∈ univ.erase v, ∀ y : W (({v, (R w).mate v} : Finset V)ᶜ : Finset V),
+      #{X | (y : PerfectMatching (({v, (R w).mate v} : Finset V)ᶜ : Finset V) → F₂) X = 1} ≡
+        8 * (q w y).val [MOD 16]) (u : W V) :
+    #{P | (u : PerfectMatching V → F₂) P = 1} ≡ 8 * (starQuad h3 v R q u).val [MOD 16] := by
+  rw [card_eq_sum_card_edgeStarW h3 v R hR, starQuad_apply]
+  exact (sum_modEq _ fun w hw ↦ hlaw w hw _).trans (sum_eight_mul_val_modEq _ _)
+
+/-- The forms `q_w = Q_(m-1)` of `starQuad` exist on the stars `W (V ∖ {v, R_w(v)})` for `|V| = 2m`
+with `m ≥ 5` (`existsUnique_quadraticForm`, ham-spin c7b3809). -/
+theorem exists_quad_family {m : ℕ} (hV : Fintype.card V = 2 * m) (hm : 5 ≤ m) (v : V)
+    (R : V → PerfectMatching V) :
+    ∃ q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)),
+      (∀ w, QuadraticMap.polarBilin (q w) = fpForm) ∧ ∀ w X, q w (rowW X) = 0 := by
+  have h : ∀ w, ∃ Q : QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)),
+      QuadraticMap.polarBilin Q = fpForm ∧ ∀ X, Q (rowW X) = 0 := fun w ↦
+    (existsUnique_quadraticForm (m := m - 1)
+      (by rw [Fintype.card_coe, card_compl_pair_mate hV]) (by omega)).exists
+  choose q hq hq0 using h
+  exact ⟨q, hq, hq0⟩
+
+/-- Theorem 4.2 of `results/parity-apps-contra.md` (organize-archive d6e5620), lifting step at even
+`m`. For `|V| = 2m` with `m ≥ 6` even, `wt ≡ 8Q (mod 16)` on every `W A` with `|A| = 2(m - 1)`
+gives it on `W V`, by `card_modEq_starQuad` and `Q̂ = Q` (`starQuad_eq_of_even`). -/
+theorem weightLaw_of_even {m : ℕ} (hV : Fintype.card V = 2 * m) (hm : 5 ≤ m) (heven : Even m)
+    (hlaw : ∀ A : Finset V, #A = 2 * (m - 1) → WeightLaw A) : WeightLaw V := by
+  intro Q hQ hQ0 u
+  obtain ⟨v⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+  have h3 : 2 < Fintype.card V := by omega
+  obtain ⟨R, hR⟩ := exists_mate_eq_family hV v
+  obtain ⟨q, hq, hq0⟩ := exists_quad_family hV hm v R
+  have h := card_modEq_starQuad h3 v R hR q
+    (fun w _ ↦ hlaw _ (card_compl_pair_mate hV (R w) v) (q w) (hq w) (hq0 w)) u
+  rwa [starQuad_eq_of_even hV h3 heven v R hR q (fun w _ ↦ hq w) (fun w _ ↦ hq0 w) hQ hQ0] at h
+
+/-- Theorem 4.2 of `results/parity-apps-contra.md` (organize-archive d6e5620), step at odd `m`.
+For `|V| = 2m` with `m ≥ 5` odd, `wt ≡ 8Q (mod 16)` on every `W A` with `|A| = 2(m - 1)` gives
+`16 ∣ wt` on `W V`, by `card_modEq_starQuad` and `Q̂ = 0` (`starQuad_eq_zero_of_odd`). -/
+theorem sixteen_dvd_card_of_odd {m : ℕ} (hV : Fintype.card V = 2 * m) (hm : 5 ≤ m) (hodd : Odd m)
+    (hlaw : ∀ A : Finset V, #A = 2 * (m - 1) → WeightLaw A) (u : W V) :
+    16 ∣ #{P | (u : PerfectMatching V → F₂) P = 1} := by
+  obtain ⟨v⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+  have h3 : 2 < Fintype.card V := by omega
+  obtain ⟨R, hR⟩ := exists_mate_eq_family hV v
+  obtain ⟨q, hq, hq0⟩ := exists_quad_family hV hm v R
+  have h := card_modEq_starQuad h3 v R hR q
+    (fun w _ ↦ hlaw _ (card_compl_pair_mate hV (R w) v) (q w) (hq w) (hq0 w)) u
+  rw [starQuad_eq_zero_of_odd hV h3 hodd v R hR q (fun w _ ↦ hq w) (fun w _ ↦ hq0 w),
+    zero_apply, ZMod.val_zero, mul_zero] at h
+  exact Nat.modEq_zero_iff_dvd.mp h
+
+end Weight
+
+section Base
+
+variable {V' : Type*} [Fintype V'] [DecidableEq V']
+
+/-- `wCongr e` (ham-spin c7b3809) is an isometry of the fingerprint pairings, since
+`H[congr e P, congr e Q] = H[P, Q]` (`H_congr`). -/
+theorem fpForm_wCongr (e : V ≃ V') (f g : W V) : fpForm (wCongr e f) (wCongr e g) = fpForm f g := by
+  have key : (fpForm (V := V')).compl₁₂ (wCongr e).toLinearMap (wCongr e).toLinearMap =
+      fpForm (V := V) := by
+    refine LinearMap.ext_on_range span_rowW fun P ↦ LinearMap.ext_on_range span_rowW fun Q ↦ ?_
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, wCongr_rowW, fpForm_rowW, H_congr]
+  exact LinearMap.congr_fun₂ key f g
+
+/-- `wCongr e` (ham-spin c7b3809) preserves weights. -/
+theorem card_wCongr_apply_eq_one (e : V ≃ V') (u : W V) :
+    #{P | (wCongr e u : PerfectMatching V' → F₂) P = 1} =
+      #{P | (u : PerfectMatching V → F₂) P = 1} :=
+  card_equiv (congr e).symm fun P ↦ by
+    rw [mem_filter, mem_filter]
+    simp only [mem_univ, true_and]
+    rfl
+
+/-- The `m = 5` base of `results/parity-apps-contra.md` Theorem 4.2 (organize-archive d6e5620),
+carried as a hypothesis: on `W (Fin 10)`, `#{P | u(P) = 1} ≡ 8 Q(u) (mod 16)` with
+`Q = hamQuad 0 1 2` (ham-spin c7b3809). It is an exact computation on all `2^16` vectors in
+`results/parity-apps-factcheck-contra.md` §3 (d6e5620), with no paper proof. By
+`card_modEq_starQuad` and `starQuad_eq_zero_of_odd` it is equivalent to
+`#{x | y_vx(u) ∈ S_30} ≡ Q_5(u) (mod 2)`, with `S_30` the singular non-fingerprints of `W_4`
+(`results/mine-parity-apps.md` item (a), organize-archive 1130fbd). `weightLawFive_iff` : it is
+exactly `WeightLaw (Fin 10)`. -/
+def WeightLawFive : Prop :=
+  ∀ u : W (Fin 10),
+    #{P | (u : PerfectMatching (Fin 10) → F₂) P = 1} ≡ 8 * (hamQuad 0 1 2 u).val [MOD 16]
+
+/-- `WeightLawFive` is the weight law on `W (Fin 10)`, by uniqueness of `Q`
+(`existsUnique_quadraticForm`, ham-spin c7b3809). -/
+theorem weightLawFive_iff : WeightLawFive ↔ WeightLaw (Fin 10) :=
+  ⟨fun h5 Q hQ hQ0 u ↦ by
+      rw [quadraticForm_eq_of_polarBilin hQ (polarBilin_hamQuad (by decide) (by decide)
+        (by decide)) hQ0 (hamQuad_rowW (by simp) 0 1 2)]
+      exact h5 u,
+    fun h u ↦ h _ (polarBilin_hamQuad (by decide) (by decide) (by decide))
+      (hamQuad_rowW (by simp) 0 1 2) u⟩
+
+/-- `WeightLawFive` gives `WeightLaw V` for every `|V| = 10`, transported along `wCongr`
+(ham-spin c7b3809) and the uniqueness of `Q` (`quadraticForm_eq_of_polarBilin`). -/
+theorem weightLaw_of_card_eq_ten (h5 : WeightLawFive) (hV : Fintype.card V = 10) :
+    WeightLaw V := by
+  intro Q hQ hQ0 u
+  set e := Fintype.equivFinOfCardEq hV
+  have hpol : QuadraticMap.polarBilin
+      ((hamQuad (0 : Fin 10) 1 2).comp (wCongr e).toLinearMap) = fpForm :=
+    LinearMap.ext₂ fun f g ↦ by
+      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar]
+      simp only [QuadraticMap.comp_apply, map_add]
+      rw [← QuadraticMap.polar, ← QuadraticMap.polarBilin_apply_apply,
+        polarBilin_hamQuad (by decide) (by decide) (by decide)]
+      exact fpForm_wCongr e f g
+  have hzero : ∀ P, (hamQuad (0 : Fin 10) 1 2).comp (wCongr e).toLinearMap (rowW P) = 0 := by
+    intro P
+    rw [QuadraticMap.comp_apply, LinearEquiv.coe_coe, wCongr_rowW]
+    exact hamQuad_rowW (by simp) _ _ _ _
+  rw [quadraticForm_eq_of_polarBilin hQ hpol hQ0 hzero, QuadraticMap.comp_apply,
+    LinearEquiv.coe_coe, ← card_wCongr_apply_eq_one e u]
+  exact h5 _
+
+/-- (iii) at `m = 6`, Theorem 4.2 part 2 of `results/parity-apps-contra.md` (organize-archive
+d6e5620), given the `m = 5` base `WeightLawFive`: `wt ≡ 8Q (mod 16)` on `W V` for `|V| = 12`. -/
+theorem weightLaw_of_card_eq_twelve (h5 : WeightLawFive) (hV : Fintype.card V = 12) :
+    WeightLaw V :=
+  weightLaw_of_even (m := 6) hV (by norm_num) (by decide) fun A hA ↦
+    weightLaw_of_card_eq_ten h5 (by rw [Fintype.card_coe, hA])
+
+/-- (iii) at `m = 6` for `Q = hamQuad v x y` (ham-spin c7b3809): given `WeightLawFive`, for
+`|V| = 12` and distinct `v, x, y`, every `u ∈ W V` has
+`#{P | u(P) = 1} ≡ 8 Q(u) (mod 16)`. So the parity of the number of Hamiltonian pairs of a list
+is bit `3` of `#{P | X(P) odd}` (`results/parity-apps-contra.md` §4.2, organize-archive d6e5620). -/
+theorem card_modEq_hamQuad_of_card_eq_twelve (h5 : WeightLawFive) (hV : Fintype.card V = 12)
+    {v x y : V} (hvx : v ≠ x) (hvy : v ≠ y) (hxy : x ≠ y) (u : W V) :
+    #{P | (u : PerfectMatching V → F₂) P = 1} ≡ 8 * (hamQuad v x y u).val [MOD 16] :=
+  weightLaw_of_card_eq_twelve h5 hV _ (polarBilin_hamQuad hvx hvy hxy)
+    (hamQuad_rowW (by omega) v x y) u
+
+/-- `16 ∣ wt` on `W V` for `|V| = 14`, given `WeightLawFive`: the step `6 → 7` with `Q̂ = 0`
+(`sixteen_dvd_card_of_odd`). -/
+theorem sixteen_dvd_card_of_card_eq_fourteen (h5 : WeightLawFive) (hV : Fintype.card V = 14)
+    (u : W V) : 16 ∣ #{P | (u : PerfectMatching V → F₂) P = 1} :=
+  sixteen_dvd_card_of_odd (m := 7) hV (by norm_num) (by decide)
+    (fun A hA ↦ weightLaw_of_card_eq_twelve h5 (by rw [Fintype.card_coe, hA])) u
+
+/-- (iii) Theorem 4.2 part 3 of `results/parity-apps-contra.md` (organize-archive d6e5620), given
+`WeightLawFive`, in function form. On `|V| = 2n` with `n ≥ 7`, every `f ∈ W V` takes the value `1`
+on a multiple of sixteen matchings. The base `n = 7` is `sixteen_dvd_card_of_card_eq_fourteen`,
+and the step is the induction of `eight_dvd_card_apply_eq_one` (ham_pairings main 253909e). -/
+theorem sixteen_dvd_card_apply_eq_one (h5 : WeightLawFive) {n : ℕ} (hV : Fintype.card V = 2 * n)
+    (hn : 7 ≤ n) {f : PerfectMatching V → F₂} (hf : f ∈ W V) : 16 ∣ #{Q | f Q = 1} := by
+  induction n, hn using Nat.le_induction generalizing V with
+  | base => exact sixteen_dvd_card_of_card_eq_fourteen h5 (hV.trans (by norm_num)) ⟨f, hf⟩
+  | succ n hn ih =>
+    obtain ⟨v⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+    rw [card_eq_sum_card_mate v]
+    refine dvd_sum fun w hw ↦ ?_
+    have hvw : v ≠ w := (ne_of_mem_erase hw).symm
+    by_cases hR : ∃ R : PerfectMatching V, R.mate v = w
+    · obtain ⟨R, hR⟩ := hR
+      have hA : #({v, w} : Finset V)ᶜ = 2 * n := by
+        rw [card_compl, card_pair hvw, hV]
+        omega
+      rw [card_filter_mate_eq R hR]
+      exact ih (by rw [Fintype.card_coe, hA])
+        (comp_glue_mem_W R _ _ (card_pos.mp (by omega)) hf)
+    · rw [card_eq_zero.mpr (filter_eq_empty_iff.mpr fun Q _ h ↦ hR ⟨Q, h.2⟩)]
+      exact dvd_zero 16
+
+/-- (iii) `16` divides every weight of the fingerprint code `C_n` for `|V| = 2n` and every
+`n ≥ 7`, given `WeightLawFive` (`results/parity-apps-contra.md` Theorem 4.2 part 3,
+organize-archive d6e5620). Weights are `#{Q | ⟨u, φ(Q)⟩ = 1}` (`fpForm`, `rowW`, ham-spin
+c7b3809). -/
+theorem sixteen_dvd_card_fpForm_eq_one (h5 : WeightLawFive) {n : ℕ}
+    (hV : Fintype.card V = 2 * n) (hn : 7 ≤ n) (u : W V) :
+    16 ∣ #{Q | fpForm u (rowW Q) = 1} := by
+  simp only [fpForm_rowW_right]
+  exact sixteen_dvd_card_apply_eq_one h5 hV hn u.2
+
+end Base
 
 end Pairing.PerfectMatching
