@@ -11,7 +11,6 @@
 \usepackage{array}
 \usepackage{xurl}
 \usepackage{xcolor}
-\usepackage[colorinlistoftodos,textsize=small]{todonotes}
 \usepackage[margin=1.15in]{geometry}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
 \hypersetup{pdftitle={Zero states and tail repair bounds for the round-robin 1-factorization of K\_2n},pdfauthor={William Cody Laeder},pdfkeywords={perfect matchings, Hamiltonian cycles, round-robin 1-factorization, zero states, covering radius, spin representation}}
@@ -73,7 +72,7 @@
 \begin{document}
 
 \begin{abstract}
-Let $\GK_{2n}$ be the round-robin $1$-factorization of $K_{2n}$, with factors $F_t$ for $t\in\nobreak{\Z/(2n-1)}$. A zero state is a perfect matching $P$ such that $P\cup F_t$ is a Hamiltonian cycle for no $t$. Zero states exist exactly when $n\ge6$. At $n=6$ the $22$ zero states are invariant under $\PGL(2,11)$ and split into two $1$-factorizations of $K_{12}$. Fix six vertices $G$. The repair radius $N_n(G)$ is the least $K$ such that every perfect matching of the other $2n-6$ vertices extends to a zero state after at most $K$ of its edges are deleted. For $n\ge6$ we prove $N_n(G)\le\min\{n-3,8\lceil\sqrt{2n-1}\,\rceil\}$, and $N_n(G_0)\ge2$ for $G_0=\{1,\dots,6\}$ when $2n-1$ is prime. For $2n-1$ independent uniform perfect matchings in place of the factors, the repair radius is at least of order $\sqrt n/\log n$ at every $G$ with high probability. We also prove two barriers. Hypotheses that survive every equivariant change of the Hamiltonicity events of size at most $\delta$, with $\delta$ above two explicit thresholds that depend on $K$, cannot by themselves prove a repair radius of at most $K$. If $N_n(G)\le K$, the least of the bottom ratios $\beta_j(n)$, $j<2K+7$, which compare the lower tail of the number of Hamiltonian factors with that of its size-biased version, is at most $C_K n^{-1/(4K+14)}$. The results are formalized in Lean~4, except the inputs listed in Section~\ref{subsec:formal}.
+Let $\GK_{2n}$ be the round-robin $1$-factorization of $K_{2n}$, with factors $F_t$ for $t\in\nobreak{\Z/(2n-1)}$. A zero state is a perfect matching $P$ such that $P\cup F_t$ is a Hamiltonian cycle for no $t$. Zero states exist exactly when $n\ge6$. At $n=6$ the $22$ zero states are invariant under $\PGL(2,11)$ and split into two $1$-factorizations of $K_{12}$. Fix six vertices $G$. The repair radius $N_n(G)$ is the least $K$ such that every perfect matching of the other $2n-6$ vertices extends to a zero state after at most $K$ of its edges are deleted. For $n\ge6$ we prove $N_n(G)\le\min\{n-3,8\lceil\sqrt{2n-1}\,\rceil\}$, and $N_n(G_0)\ge2$ for $G_0=\{1,\dots,6\}$ when $2n-1$ is prime. For $2n-1$ independent uniform perfect matchings in place of the factors, with probability $1-O(n^{-2})$ zero states exist and the repair radius is at least of order $\sqrt n/\log n$ at every $G$. We also prove two barriers. Hypotheses that survive every equivariant change of the Hamiltonicity events of size at most $\delta$, with $\delta$ above two explicit thresholds that depend on $K$, cannot by themselves prove a repair radius of at most $K$. If $N_n(G)\le K$, the least of the bottom ratios $\beta_j(n)$, $j<2K+7$, which compare the lower tail of the number of Hamiltonian factors with that of its size-biased version, is at most $C_K n^{-1/(4K+14)}$. The results are formalized in Lean~4, except the inputs listed in Section~\ref{subsec:formal}.
 \end{abstract}
 
 \maketitle
@@ -86,7 +85,7 @@ We measure their position by local repair. Fix six vertices $G$ and call a perfe
 
 The repair radius is a covering radius, the largest distance from a tail to the class of zero states. Aw and Ku~\cite{KA10} study the covering radius problem for sets of perfect matchings, and the ball count of Section~\ref{subsec:ball} is the count in the proof of their Theorem~2.3.
 
-At the threshold $n=6$ we determine the set $Z_6$ of zero states of $\GK_{12}$. Its $22$ members are preserved by $\PGL(2,11)$, a larger group than $\Aut(\GK_{12})$, and their fingerprints span the orthogonal complement of the span of the fingerprints of an orbit of Bamberg and Klawuhn~\cite{BK26}. We call this duality the Witt bridge (Theorem~\ref{mthm:threshold}). By Cameron's criterion~\cite[Thm.~2.1]{Cameron75}, $F_s\cup F_t$ is a single cycle exactly when $t-s$ is a unit modulo $q$. So at prime $q$ any two distinct factors form a Hamiltonian cycle, and the tail cut from a single factor closes no cycle with any other factor, which makes it a natural candidate for a tail far from every zero state. For $n\ge6$ with $2n-1$ prime we prove $2\le N_n(G_0)\le\nobreak8\lceil\sqrt{2n-1}\,\rceil$ (Theorems~\ref{mthm:sqrt} and~\ref{mthm:factor}), and this tail is within $5$ edges of a zero state when $2n-1\ge17$ is prime to $105$. For $2n-1$ independent uniform perfect matchings in place of $\GK_{2n}$, the repair radius is at least of order $\sqrt n/\log n$ at every gadget with high probability (Theorem~\ref{mthm:random}). So a proof of $N_n(G)=o(\sqrt n/\log n)$ for $\GK_{2n}$ would have to use structure of $\GK_{2n}$ that typical families lack. Theorem~\ref{mthm:barrier} bars arguments for a bounded repair radius that use only hypotheses surviving small equivariant changes of the events, and it shows that a bounded repair radius is incompatible with bottom ratios at least $n^{-\theta}$, $\theta<1/2$, at every fixed depth. The order of growth of $N_n(G_0)$ remains open.
+At the threshold $n=6$ we determine the set $Z_6$ of zero states of $\GK_{12}$. Its $22$ members are preserved by $\PGL(2,11)$, a larger group than $\Aut(\GK_{12})$, and their fingerprints span the orthogonal complement of the span of the fingerprints of an orbit of Bamberg and Klawuhn~\cite{BK26}. We call this duality the Witt bridge (Theorem~\ref{mthm:threshold}). By Cameron's criterion~\cite[Thm.~2.1]{Cameron75}, $F_s\cup F_t$ is a single cycle exactly when $t-s$ is a unit modulo $q$. So at prime $q$ any two distinct factors form a Hamiltonian cycle, and the tail cut from a single factor closes no cycle with any other factor, which makes it a natural candidate for a tail far from every zero state. For $n\ge6$ with $2n-1$ prime we prove $2\le N_n(G_0)\le\nobreak8\lceil\sqrt{2n-1}\,\rceil$ (Theorems~\ref{mthm:sqrt} and~\ref{mthm:factor}), and this tail is within $5$ edges of a zero state when $2n-1\ge17$ is prime to $105$. For $2n-1$ independent uniform perfect matchings in place of $\GK_{2n}$, the repair radius is at least of order $\sqrt n/\log n$ at every gadget with probability $1-O(n^{-2})$ (Theorem~\ref{mthm:random}). So a proof of $N_n(G)=o(\sqrt n/\log n)$ for $\GK_{2n}$ would have to use structure of $\GK_{2n}$ that typical families lack. Theorem~\ref{mthm:barrier} bars arguments for a bounded repair radius that use only hypotheses surviving small equivariant changes of the events, and it shows that a bounded repair radius is incompatible with bottom ratios at least $n^{-\theta}$, $\theta<1/2$, at every fixed depth. The order of growth of $N_n(G_0)$ remains open.
 
 \subsection{Setup}\label{subsec:setup}
 
@@ -121,7 +120,7 @@ For $\cZ\subseteq\M_n$ let $\operatorname{cr}(\cZ)=\max_{M\in\M_n}\min_{P\in\cZ}
 \[
 N(\cZ,G)\le\operatorname{cr}(\cZ)\le N(\cZ,G)+6,
 \]
-and hence $|N_n(G)-N_n(G')|\le6$ for all gadgets $G,G'$. For the first inequality, complete a tail $T$ to some $M\in\M_n$. Then $|T\setminus P|\le|M\setminus P|$ for every $P$, so $\rho_\cZ(T)\le\operatorname{cr}(\cZ)$. For the second, let $M\in\M_n$ and assume $N(\cZ,G)<\infty$. At most six edges of $M$ meet $G$, and the other edges of $M$ form a partial matching of $V_n\setminus G$, which extends to a tail $T$. Some $P\in\cZ$ has $|T\setminus P|\le N(\cZ,G)$, and then $|M\setminus P|\le|T\setminus P|+6$. So the order of growth of $N_n(G)$ is the same for every gadget and equals that of $\operatorname{cr}(Z_n)$. This remark is not formalized.
+and hence $|N_n(G)-N_n(G')|\le6$ for all gadgets $G,G'$. For the first inequality, complete a tail $T$ to some $M\in\M_n$. Then $|T\setminus P|\le|M\setminus P|$ for every $P$, so $\rho_\cZ(T)\le\operatorname{cr}(\cZ)$. For the second, let $M\in\M_n$ and assume $N(\cZ,G)<\infty$. At most six edges of $M$ meet $G$, and the other edges of $M$ form a partial matching of $V_n\setminus G$, which extends to a tail $T$. Some $P\in\cZ$ has $|T\setminus P|\le N(\cZ,G)$, and then $|M\setminus P|\le|T\setminus P|+6$. So the order of growth of $N_n(G)$ is the same for every gadget and equals that of $\operatorname{cr}(Z_n)$.
 \end{remark}
 
 \subsection{Main results}\label{subsec:main}
@@ -158,12 +157,12 @@ Let $s_0=n+3$, so that $2s_0\equiv7\pmod q$ and the three edges $\{1,6\},\{2,5\}
 \begin{mainthm}[Random-family lower bound]\label{mthm:random}
 Let $n\ge100$, let $M=(M_1,\dots,M_{2n-1})$ be uniform on $\M_n^{2n-1}$, and put
 \[
-K_n=\Bigl\lfloor\frac{\sqrt{\pi n}-1-2\log n}{\log(2n)}\Bigr\rfloor-3 .
+K'_n=\Bigl\lfloor\frac{\sqrt{\pi n}-1-\log(2\sqrt n)}{\log(2n)}\Bigr\rfloor-3 .
 \]
-With probability at least $1-n^{-3/2}-(44/25)n^{-2}$, the family $M$ satisfies $Z(M)\ne\emptyset$ and $N(M,G)\ge\nobreak K_n+\nobreak1$ for every gadget $G\subseteq V_n$.
+With probability at least $1-(44/25)n^{-2}$, the family $M$ satisfies $Z(M)\ne\emptyset$, $|Z(M)|<2\,\mathbb{E}|Z(M)|$ and $N(M,G)\ge\nobreak K'_n+\nobreak1$ for every gadget $G\subseteq V_n$.
 \end{mainthm}
 
-The repair conclusion is vacuous when $K_n<0$, as at $n=100$, where $K_{100}=-2$, and then the theorem asserts only $Z(M)\ne\emptyset$. Since $K_n\sim\sqrt{\pi n}/\log(2n)$, typical families of $2n-1$ matchings have repair radius at least of order $\sqrt n/\log n$ at every gadget, against the upper bound $O(\sqrt n)$ of Theorem~\ref{mthm:sqrt} for $\GK_{2n}$.
+The repair conclusion is vacuous when $K'_n<0$, as at $n=100$, where $K'_{100}=-1$, and then the theorem asserts only $Z(M)\ne\emptyset$ and $|Z(M)|<2\,\mathbb{E}|Z(M)|$. For every $n\ge142$, $K'_n\ge0$ and the repair conclusion is not vacuous. The radius $K_n$ that Markov's inequality gives in place of Chebyshev's (Remark~\ref{rem:markov}) is negative for every $n\le326$. Since $K'_n\sim\sqrt{\pi n}/\log(2n)$, typical families of $2n-1$ matchings have repair radius at least of order $\sqrt n/\log n$ at every gadget, against the upper bound $O(\sqrt n)$ of Theorem~\ref{mthm:sqrt} for $\GK_{2n}$. With probability at least $1-(176/25)n^{-2}$ the number of zero states also satisfies $\frac12\mathbb{E}|Z(M)|<|Z(M)|<\frac32\mathbb{E}|Z(M)|$ (Corollary~\ref{cor:concentration}).
 
 For the last theorem let $X(P)=\#\{t:\Ham(P,F_t)\}$ for $P$ uniform on $\M_n$. Let $\cL_n(j)=\nobreak\mathbb{P}(X\le j)$ be its distribution function, $\cS_n(j)=\sum_{k\le j}k\,\mathbb{P}(X=k)$ its partial mean and $\mu_n=\mathbb{E}X$, and define the \emph{bottom ratios} $\beta_j(n)=\cS_n(j+1)/(\mu_n\cL_n(j))$. Event families, robust hypotheses and the hole family are defined in Section~\ref{subsec:hole}.
 
@@ -188,15 +187,14 @@ Part~(1) says that, for $\delta$ above the two thresholds, no derivation of $N_n
 
 \subsection{Formalization}\label{subsec:formal}
 
-The formal proofs are written in Lean~4~\cite{MU21} with Mathlib~\cite{mathlib20}. They are in the repository \texttt{valarauca/ham\_pairings} (HP) at commit \texttt{dead080}, which builds on the repository \texttt{valarauca/ham-spin} (HS) of~\cite{PaperI}, cited at commit \texttt{cfe1b55}. Appendix~\ref{app:lean} lists the declarations. The two Python scripts named below are in the directory \texttt{paper/scripts} of HP at commit \texttt{ea92e46} and use only the standard library. Every numbered statement of Sections~\ref{sec:threshold} to~\ref{sec:barriers} is formalized except the following.
+The formal proofs are written in Lean~4~\cite{MU21} with Mathlib~\cite{mathlib20}. They are in the repository \texttt{valarauca/ham\_pairings} (HP) at commit \texttt{74bfc5b}, which builds on the repository \texttt{valarauca/ham-spin} (HS) of~\cite{PaperI} at commit \texttt{c7b3809}. Appendix~\ref{app:lean} lists the declarations. The Python scripts \texttt{zero\_states\_small.py} and \texttt{repair\_radius\_small.py} are in the directory \texttt{paper/scripts} of HP at commit \texttt{ea92e46} and use only the standard library. Every numbered statement of Sections~\ref{sec:threshold} to~\ref{sec:barriers} is formalized except the following.
 \begin{enumerate}
-\item Proposition~\ref{prop:small}, $Z_n=\emptyset$ for $1\le n\le5$, proved by exhaustion with the script \texttt{zero\_states\_small.py}.
 \item In Remark~\ref{rem:orbits}, the count of three orbits, deduced on paper from formalized statements, and the identification of $\cO_7$ with the orbit of~\cite[Example~5.1]{BK26}. The sizes $|\cO_7|=|Z_6|=22$ are formalized.
 \item Remark~\ref{rem:ck}, the identification of the halves $Z_6^\pm$ through~\cite[Thm.~1]{CK93}.
 \item In Theorem~\ref{thm:witt}\textup{(3)}, the codimension $11$ and the equality $\Phi\cap R{(\cO_7)}^\perp=\varphi(Z_6)$, deduced from formalized statements.
-\item In Remark~\ref{rem:thirteen}, the check that one explicit matching is a zero state, which gives $\rho(T(13))\le1$, and the count of $30$ tails. In Remark~\ref{rem:smallradii}, the values of $N_n(G_0)$ for $6\le n\le9$. The count and the values are proved by exhaustion with the script \texttt{repair\_radius\_small.py}.
+\item In Remark~\ref{rem:thirteen}, the count of $30$ tails, and in Remark~\ref{rem:smallradii}, the values of $N_n(G_0)$ for $6\le n\le9$. The count and the values are proved by exhaustion with the script \texttt{repair\_radius\_small.py}.
 \item Theorem~\ref{thm:leveltwo}, the level-two bound $\LT(\varepsilon)$ at $\varepsilon=1/(2(n-1)(n-2))$, which Lean takes as a hypothesis, together with the identification of the range of $E_1$ used in its proof.
-\item Lemmas~\ref{lem:chord},~\ref{lem:segments} and~\ref{lem:cells} in the generality stated, and the spacing and step in Lemma~\ref{lem:hermite}\textup{(4)}. Lean proves the cases that Proposition~\ref{prop:sumcover} and Section~\ref{sec:factor} use.
+\item Lemma~\ref{lem:segments} in the generality stated, and the spacing and step in Lemma~\ref{lem:hermite}\textup{(4)}. Lean proves the cases that Section~\ref{sec:factor} uses.
 \end{enumerate}
 
 \subsection{Organization}
@@ -214,7 +212,7 @@ $Z_n=\emptyset$ for $1\le n\le5$.
 \end{proposition}
 
 \begin{proof}
-For $n=1$ the unique matching forms a Hamiltonian pair with itself~\cite[\S1.1]{PaperI}. For $2\le n\le5$ the statement is proved by exhaustion over the $3$, $15$, $105$ and $945$ matchings of $V_n$. The script \texttt{zero\_states\_small.py} in \texttt{paper/scripts} of HP (Section~\ref{subsec:formal}) tests every matching against the $q$ factors, with no symmetry reduction, and finds no zero state. It runs in well under a second and also recovers $|Z_6|=22$.
+For $n=1$ the unique matching forms a Hamiltonian pair with itself~\cite[\S1.1]{PaperI}. For $2\le n\le5$ the statement is proved by exhaustion over the $3$, $15$, $105$ and $945$ matchings of $V_n$. The script \texttt{zero\_states\_small.py} in \texttt{paper/scripts} of HP (Section~\ref{subsec:formal}) tests every matching against the $q$ factors, with no symmetry reduction, and finds no zero state. It runs in well under a second and also recovers $|Z_6|=22$. The statement for $1\le n\le5$ is also formally verified, by a search over the matchings that pair $\infty$ with $0$, to which translations reduce every matching (Appendix~\ref{app:lean}).
 \end{proof}
 
 The proof that $Z_n\ne\emptyset$ for $n\ge6$ constructs a partial matching that forces every completion to be a zero state.
@@ -756,7 +754,7 @@ The script \texttt{repair\_radius\_small.py} in \texttt{paper/scripts} of HP (Se
 
 \section{Random families}\label{sec:random}
 
-This section proves Theorem~\ref{mthm:random}. A first-moment count with the ball bound~\eqref{eq:familyball} shows that a typical family has few zero states, and hence a large repair radius at every gadget. A second-moment argument shows that the family still has a zero state with high probability. Its main input is a bound on the variance $\cgen$ of the pair ratio, which comes from the spectrum of the Hamiltonicity operator on $\mathbb{R}^{\M_n}$.
+This section proves Theorem~\ref{mthm:random}. The first moment of $|Z(M)|$ is small, and the ball bound~\eqref{eq:familyball} turns $|Z(M)|<2\,\mathbb{E}|Z(M)|$ into a large repair radius at every gadget. The second moment bounds $\eta=\operatorname{Var}|Z(M)|/{(\mathbb{E}|Z(M)|)}^2$, and Chebyshev's inequality gives $0<|Z(M)|<2\,\mathbb{E}|Z(M)|$ outside probability $\eta$. The main input to the bound on $\eta$ is a bound on the variance $\cgen$ of the pair ratio, which comes from the spectrum of the Hamiltonicity operator on $\mathbb{R}^{\M_n}$.
 
 Throughout this section $D=2^{n-1}(n-1)!{}$ and $p_n=D/|\M_n|$. We take $M=(M_1,\dots,M_{2n-1})$ uniform on $\M_n^{2n-1}$, and $Z(M)$ is its set of zero states.
 
@@ -785,26 +783,16 @@ $\mathbb{E}|Z(M)|=|\M_n|{(1-p_n)}^{2n-1}$, so $\mathbb{E}|Z(M)|/|\M_n|\le e^{-(2
 Each $P$ is a zero state of $M$ exactly when every $M_i$ lies among the $|\M_n|-D$ matchings that are not Hamiltonian with $P$. Sum over $P$.
 \end{proof}
 
-\begin{theorem}\label{thm:aprime}
-Let $n\ge3$ and let $K\ge0$ be an integer with $K\le K_n$. With probability at least $1-n^{-3/2}$, $N(M,G)\ge K+1$ for every gadget $G$.
-\end{theorem}
-
-\begin{proof}
-By~\eqref{eq:familyball}, if $N(M,G)\le K$ for some gadget then $|Z(M)|(K+1){(2n)}^{K+3}\ge|\M_n|$. This event does not depend on $G$, so Markov's inequality applies once, to $|Z(M)|$, with no union over gadgets. By Lemma~\ref{lem:first} its probability is at most $e^{-\mu_n}(K+1){(2n)}^{K+3}$, where $\mu_n=(2n-1)p_n\ge\sqrt{\pi n}-1$ by Lemma~\ref{lem:pn}. The hypothesis $K\le K_n$ gives $(K+3)\log(2n)\le\nobreak\sqrt{\pi n}-1-2\log n$, so $e^{-\mu_n}{(2n)}^{K+3}\le n^{-2}$. Since $\sqrt\pi<\log(2n)$ for $n\ge3$, $K+3<\sqrt n$, and $(K+1)n^{-2}\le n^{-3/2}$.
-\end{proof}
-
-With the convention $N(\emptyset,G)=\infty$, the bound also holds on the families with $Z(M)=\emptyset$. Those families carry no information about repair, which is why the rest of this section shows that $Z(M)\ne\emptyset$ with high probability.
-
 \subsection{The second moment}\label{subsec:second}
 
 For $A,B\in\M_n$ let $h(A,B)$ be the fraction of $R\in\M_n$ with $\Ham(R,A)$ and $\Ham(R,B)$.
 
 \begin{lemma}\label{lem:second}
-Put $x(A,B)=(1-2p_n+h(A,B))/{(1-p_n)}^2$. Then
+Put $x(A,B)=(1-2p_n+h(A,B))/{(1-p_n)}^2$ and
 \[
-\mathbb{P}(Z(M)=\emptyset)\le\mathbb{E}_{A,B}\bigl[x{(A,B)}^{2n-1}\bigr]-1,
+\eta=\mathbb{E}_{A,B}\bigl[x{(A,B)}^{2n-1}\bigr]-1,
 \]
-with $A,B$ independent and uniform on $\M_n$.
+with $A,B$ independent and uniform on $\M_n$. Then $\operatorname{Var}|Z(M)|=\eta\,{(\mathbb{E}|Z(M)|)}^2$.
 \end{lemma}
 
 \begin{proof}
@@ -812,7 +800,7 @@ A fraction $1-2p_n+h(A,B)$ of the matchings $R$ is Hamiltonian with neither $A$ 
 \[
 \mathbb{E}|Z(M)|^2=\sum_{A,B}{(1-2p_n+h(A,B))}^{2n-1},\qquad\frac{\mathbb{E}|Z(M)|^2}{{(\mathbb{E}|Z(M)|)}^2}=\mathbb{E}_{A,B}\,x{(A,B)}^{2n-1}
 \]
-by Lemma~\ref{lem:first}. The Cauchy\textendash{}Schwarz inequality ${(\mathbb{E}|Z|)}^2\le\mathbb{P}(Z\ne\emptyset)\,\mathbb{E}|Z|^2$ gives $\mathbb{P}(Z=\emptyset)\le\eta/(1+\eta)\le\eta$ with $\eta=\mathbb{E}x^{2n-1}-1$.
+by Lemma~\ref{lem:first}, and $\operatorname{Var}|Z(M)|=\mathbb{E}|Z(M)|^2-{(\mathbb{E}|Z(M)|)}^2$.
 \end{proof}
 
 Put $\Delta(A,B)=h(A,B)/p_n^2-1$. Since $\sum_B|\M_n|h(A,B)=D^2$, $\mathbb{E}_B\,\Delta(A,B)=0$, and we let $\cgen(n)=\mathbb{E}_B\,\Delta{(A,B)}^2$, which does not depend on $A$.
@@ -854,18 +842,24 @@ After the substitution $\psi_{i+1}={(2i)}^2\psi_i/(2i+1)$ the three inequalities
 (3) A matching $B$ that shares at least $\lfloor n/2\rfloor$ edges with $A$ agrees with $A$ on at least $2\lfloor n/2\rfloor$ vertices. Choose the set of these vertices in at most $2^{2n}$ ways and match the other $2n-2\lfloor n/2\rfloor$ vertices in at most $(2n-2\lfloor n/2\rfloor-1)!!{}$ ways.
 \end{proof}
 
+For edge-disjoint $A$ and $B$, the case $k=2$ of a theorem of Glock and Sgueglia~\cite[Thm.~1.4]{GlSg25} gives $h(A,B)/p_n^2=\Theta(1)$ as $n\to\infty$, and part~(1) is an explicit upper bound of this kind. Kim and Wormald~\cite[Thm.~4]{KW01} prove
+\[
+\frac{h(A,B)}{p_n^2}=1+O\Bigl(\frac{l(A,B)+1}{n}\Bigr)+O\Bigl(\frac{\kappa(A\cup B)+\log n}{n^2}\Bigr)
+\]
+for pairs with $\kappa(A\cup B)\le n/40$. Both results have unspecified constants, and Proposition~\ref{prop:nonvac} uses the explicit constants of Lemma~\ref{lem:pairratio}.
+
 \begin{proposition}\label{prop:nonvac}
-Let $n\ge100$. If $\cgen(n)\le c/n^2$, then $\mathbb{P}(Z(M)=\emptyset)\le(7c+1/100)/n^2$.
+Let $n\ge100$. If $\cgen(n)\le c/n^2$, then $\eta\le(7c+1/100)/n^2$.
 \end{proposition}
 
 \begin{proof}
-Put $k=2n-1$, $a={(p_n/(1-p_n))}^2$ and $x=x(A,B)=1+a\Delta(A,B)$. Since $\mathbb{E}_{A,B}\Delta=0$, Lemma~\ref{lem:second} gives $\mathbb{P}(Z(M)=\emptyset)\le\mathbb{E}[x^k-1-k(x-1)]$, and for $x\ge0$
+Put $k=2n-1$, $a={(p_n/(1-p_n))}^2$ and $x=x(A,B)=1+a\Delta(A,B)$. Since $\mathbb{E}_{A,B}\Delta=0$, $\eta=\mathbb{E}[x^k-1-k(x-1)]$, and for $x\ge0$
 \[
 x^k-1-k(x-1)\le\binom k2{(x-1)}^2\max{(1,x)}^{k-2}.
 \]
 Split the pairs $(A,B)$ by $l(A,B)$. If $l<\lfloor n/2\rfloor$, Lemma~\ref{lem:pairratio}\textup{(2)} gives $x\le1+11a/16$, and $\mathbb{E}\Delta^2=\cgen\le c/n^2$ bounds the contribution of these pairs by $\binom k2a^2{(1+11a/16)}^{k-2}c/n^2$. If $l\ge\lfloor n/2\rfloor$, then $h\le p_n$ gives $x\le1/(1-p_n)$, and by Lemma~\ref{lem:pairratio}\textup{(3)} these pairs form a fraction at most $4^n(2n-2\lfloor n/2\rfloor-1)!!/(2n-1)!!\le4^n/{(n+1)}^{\lfloor n/2\rfloor}$ of all pairs. Hence
 \[
-\mathbb{P}(Z(M)=\emptyset)\le\binom k2\Bigl[a^2{\Bigl(1+\frac{11a}{16}\Bigr)}^{k-2}\frac{c}{n^2}+{(1-p_n)}^{-k}\frac{4^n}{{(n+1)}^{\lfloor n/2\rfloor}}\Bigr].
+\eta\le\binom k2\Bigl[a^2{\Bigl(1+\frac{11a}{16}\Bigr)}^{k-2}\frac{c}{n^2}+{(1-p_n)}^{-k}\frac{4^n}{{(n+1)}^{\lfloor n/2\rfloor}}\Bigr].
 \]
 For $n\ge100$, Lemma~\ref{lem:pn} gives $p_n\le1/11$ and $kp_n^2\le3.1416\cdot100/199$, and $p_n/(1-p_n)\le(11/10)p_n$, so $ka\le1.911$. Then $\binom k2a^2\le{(ka)}^2/2\le1.911^2/2$ and ${(1+11a/16)}^{k-2}\le e^{11ka/16}\le\nobreak e^{4/3}\le\nobreak3.8$, so the first term is at most $1.911^2\cdot3.8\,c/(2n^2)\le7c/n^2$. In the second term $\binom k2\le2n^2$, ${(1-p_n)}^{-k}\le{(121/100)}^n$ and ${(n+1)}^{\lfloor n/2\rfloor}\ge10^{n-1}$, so it is at most $20n^2{(121/250)}^n$, which is at most $1/(100n^2)$ because $2000n^4\,121^n\le250^n$ for $n\ge100$.
 \end{proof}
@@ -951,9 +945,36 @@ f(a,1^j)=\frac{2^{-j}}{\binom{n-1}{j}}\le2^{-2n/3}\le\frac{1}{2(n-1)(n-2)}\qquad
 At $n=12$ the last inequality reads $2^{-8}=1/256<1/220$, and the ratio $2^{2n/3}/(2(n-1)(n-2))$ increases with $n$ for $n\ge12$, since it is multiplied by $2^{2/3}(n-2)/n>1$ at each step. This is where $n\ge12$ is needed.
 \end{proof}
 
+\subsection{Chebyshev's inequality}\label{subsec:chebyshev}
+
 \begin{proof}[Proof of Theorem~\textup{\ref{mthm:random}}]
-By Theorem~\ref{thm:leveltwo} and Proposition~\ref{prop:cgen}, $\cgen(n)\le1/(4n^2)$, so Proposition~\ref{prop:nonvac} with $c=1/4$ gives $\mathbb{P}(Z(M)=\emptyset)\le(7/4+1/100)/n^2=(44/25)n^{-2}$. If $K_n\ge0$, Theorem~\ref{thm:aprime} at $K=K_n$ gives the repair bound with failure probability at most $n^{-3/2}$, and if $K_n<0$ the repair bound is vacuous. A union bound finishes the proof.
+By Theorem~\ref{thm:leveltwo} and Proposition~\ref{prop:cgen}, $\cgen(n)\le1/(4n^2)$, so Proposition~\ref{prop:nonvac} with $c=1/4$ gives $\eta\le(7/4+1/100)/n^2=(44/25)n^{-2}$. By Chebyshev's inequality and Lemma~\ref{lem:second}, $\bigl||Z(M)|-\mathbb{E}|Z(M)|\bigr|\ge\mathbb{E}|Z(M)|$ has probability at most $\eta$, and outside this event $0<|Z(M)|<2\,\mathbb{E}|Z(M)|$.
+
+Suppose that $|Z(M)|<2\,\mathbb{E}|Z(M)|$ and that $N(M,G)\le K$ for a gadget $G$ and an integer $0\le K\le K'_n$. Put $\mu_n=(2n-1)p_n$, so $\mu_n\ge\sqrt{\pi n}-1$ by Lemma~\ref{lem:pn}. By~\eqref{eq:familyball} and Lemma~\ref{lem:first},
+\[
+(2n-1)!!\le|Z(M)|\,(K+1){(2n)}^{K+3}<2\,(2n-1)!!\,e^{-\mu_n}(K+1){(2n)}^{K+3}.
+\]
+The hypothesis $K\le K'_n$ gives $(K+3)\log(2n)\le\sqrt{\pi n}-1-\log(2\sqrt n)$, so $e^{-\mu_n}{(2n)}^{K+3}\le1/(2\sqrt n)$. Since $\sqrt\pi<\log(2n)$ for $n\ge3$, also $K+3<\sqrt n$. So the right side is at most $(2n-1)!!\,(K+1)/\sqrt n<(2n-1)!!{}$, a contradiction. Hence $N(M,G)\ge K'_n+1$ for every gadget $G$ when $K'_n\ge0$, and trivially when $K'_n<0$.
 \end{proof}
+
+\begin{corollary}\label{cor:concentration}
+Let $n\ge100$ and let $M$ be as in Theorem~\textup{\ref{mthm:random}}. With probability at least $1-4\eta\ge1-(176/25)n^{-2}$,
+\[
+\tfrac12\,\mathbb{E}|Z(M)|<|Z(M)|<\tfrac32\,\mathbb{E}|Z(M)|.
+\]
+\end{corollary}
+
+\begin{proof}
+By Chebyshev's inequality and Lemma~\ref{lem:second}, $\bigl||Z(M)|-\mathbb{E}|Z(M)|\bigr|\ge\frac12\mathbb{E}|Z(M)|$ has probability at most $4\eta$, and $\eta\le(44/25)n^{-2}$ by the proof of Theorem~\ref{mthm:random}.
+\end{proof}
+
+\begin{remark}\label{rem:markov}
+Markov's inequality applied to $|Z(M)|$ in place of Chebyshev's inequality, with Lemma~\ref{lem:first} and~\eqref{eq:familyball}, gives $N(M,G)\ge K_n+1$ for every gadget $G$ with probability at least $1-n^{-3/2}$, for $n\ge3$ and
+\[
+K_n=\Bigl\lfloor\frac{\sqrt{\pi n}-1-2\log n}{\log(2n)}\Bigr\rfloor-3 .
+\]
+For every $n\ge16$, $K'_n\ge K_n+1$.
+\end{remark}
 
 \section{Relativization and size-bias barriers}\label{sec:barriers}
 
@@ -1065,19 +1086,19 @@ Choose an integer $J$ with $(1/2-\theta)J>K+3$ and put $a=(1/2-\theta)J-(K+3)>0$
 
 The proof of Theorem~\ref{thm:growing} uses a depth $J$ with $(1/2-\theta)J>K+3$, which grows with $K$ and with $1/(1/2-\theta)$. Theorems~\ref{thm:fixed} and~\ref{thm:growing} prove Theorem~\ref{mthm:barrier}\textup{(2)} and~(3).
 
-Typical families of $2n-1$ perfect matchings satisfy $N(M,G)\ge K_n+1$ with $K_n$ of order $\sqrt n/\log n$, whereas for $\GK_{2n}$ at prime $q=2n-1\ge11$ the proved bounds are $2\le\nobreak N_n(G_0)\le\nobreak8\lceil\sqrt{2n-1}\,\rceil$, and the factor tail satisfies $\rho(T(q))\le5$ when $q\ge17$. The order of growth of $N_n(G_0)$ remains open.
+Typical families of $2n-1$ perfect matchings satisfy $N(M,G)\ge K'_n+1$ with $K'_n$ of order $\sqrt n/\log n$, whereas for $\GK_{2n}$ at prime $q=2n-1\ge11$ the proved bounds are $2\le\nobreak N_n(G_0)\le\nobreak8\lceil\sqrt{2n-1}\,\rceil$, and the factor tail satisfies $\rho(T(q))\le5$ when $q\ge17$. The order of growth of $N_n(G_0)$ remains open.
 
 \appendix
 
 \section{Lean index}\label{app:lean}
 
-The repository HP is \texttt{valarauca/ham\_pairings} at commit \texttt{dead080}, which requires Mathlib for Lean~v4.35.0. HS is \texttt{valarauca/ham-spin} at commit \texttt{cfe1b55}. The lake manifest of HP at \texttt{dead080} pins HS at \texttt{87df892}. HP imports the directories \texttt{core} and \texttt{clifford} of the repository HS\@. Between \texttt{87df892} and \texttt{cfe1b55} the Lean sources of HS gain the two files \texttt{PureSpinor.lean} and \texttt{SelfDualCode.lean}, two import lines in \texttt{clifford/Clifford.lean} and new entries in \texttt{AxiomCheck.lean}, and no declaration that HP uses changes. The Wallis bounds of Lemma~\ref{lem:pn} are the Mathlib lemmas \lean{Real.Wallis.le\_W} and \lean{Real.Wallis.W\_le}, at the Mathlib commit \texttt{56a0058} that the lake manifest of HP pins.
+The repository HP is \texttt{valarauca/ham\_pairings} at commit \texttt{74bfc5b}, which requires Mathlib for Lean~v4.35.0. HS is \texttt{valarauca/ham-spin} at commit \texttt{c7b3809}, the revision that the lake manifest of HP at \texttt{74bfc5b} pins. HP imports the directories \texttt{core} and \texttt{clifford} of the repository HS\@. The text of~\cite{PaperI} is cited at commit \texttt{cfe1b55} of HS\@. The Wallis bounds of Lemma~\ref{lem:pn} are the Mathlib lemmas \lean{Real.Wallis.le\_W} and \lean{Real.Wallis.W\_le}, at the Mathlib commit \texttt{56a0058} that the lake manifest of HP pins.
 
 Lean names are given without the namespace prefixes \texttt{Pairing}, \texttt{Pairing.PerfectMatching}, \texttt{Pairing.RoundRobin.Canonical} and \texttt{Pairing.RoundRobin.Covering}, and the Lean files write \texttt{m} for the number written $n$ here, so that $|V_n|=2m$, and \texttt{n} for $q=2n-1$. The bottom ratio $\beta_j(n)$ is \texttt{hamBottomRatio m j}. The two declarations named \lean{card\_ham\_le} are told apart by the last part of their namespace, as \lean{Covering.card\_ham\_le} and \lean{PerfectMatching.card\_ham\_le}. In the files of Section~\ref{subsec:ktwo} the parameter of a tail edge is \texttt{x} in the original labels, $\{s_0+x,s_0-x\}$, so that the centered label of the edge is $2x$, written \texttt{X}. An entry \emph{paper only} marks a statement without a formal counterpart.
 
 The tables of Section~\ref{sec:factor} are in the directory \texttt{repair/Repair/LowerBound} of HP\@. The files \texttt{Seven.lean} (the circle cells for $e_\infty$ and their walk), \texttt{SevenSmall.lean} (the multipliers at $q=11,17,19,23$), \texttt{Cert.lean} (the certificate disks), \texttt{LineTable.lean} (the $844$ short lines), \texttt{LineTableBig.lean} (the $2356$ lines of the long line table), \texttt{LineSmallTable.lean} (the small table) and \texttt{ZeroCore.lean} (the table of Theorem~\ref{thm:kone}) hold the tables. The files \texttt{Line.lean}, \texttt{LineSmall.lean}, \texttt{Eight.lean}, \texttt{Lattice.lean}, \texttt{KTwo.lean} and \texttt{KTwoAll.lean} hold the checkers and the lemmas that use them.
 
-The file \texttt{AxiomCheck.lean} of HP prints the axioms of $1173$ declarations. Run at commit \texttt{dead080}, it reports that each of them depends on at most the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and none on \lean{sorryAx}. Of the theorems in the table below, it does not print \lean{card\_ham\_eq}, \lean{PSL211.D\_swaps\_sides}, \lean{familyRepairBound\_hamEvent\_iff} and \lean{FactorCap.not\_farey\_hit\_of\_coprime} of HP, nor \lean{not\_ham\_glue} of HS, which the file \texttt{AxiomCheck.lean} of HS at \texttt{cfe1b55} does not print either. Checked separately at the same commit, these five also depend on at most the same three axioms. The other names in the table that it does not print are definitions and the two Mathlib lemmas.
+The file \texttt{AxiomCheck.lean} of HP prints the axioms of $1313$ declarations. Run at commit \texttt{74bfc5b}, it reports that each of them depends on at most the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and none on \lean{sorryAx}. Of the theorems in the table below, it does not print the four theorems \lean{card\_ham\_eq}, \lean{PSL211.D\_swaps\_sides}, \lean{familyRepairBound\_hamEvent\_iff} and \lean{FactorCap.not\_farey\_hit\_of\_coprime} of HP, nor the two theorems \lean{not\_ham\_glue} and \lean{isZeroState\_iff\_mem\_orthogonal\_rrSpan} of HS\@. The file \texttt{AxiomCheck.lean} of HS at \texttt{c7b3809} prints the second of these two and not the first. A separate \texttt{\#print axioms} run against HP at \texttt{74bfc5b} shows that these six theorems and the two Mathlib lemmas also depend on at most the same three axioms. The other names in the table that it does not print are definitions.
 
 \begingroup
 \footnotesize
@@ -1087,74 +1108,75 @@ The file \texttt{AxiomCheck.lean} of HP prints the axioms of $1173$ declarations
 Statement & Lean declarations & Repo & SHA\\
 \midrule
 \endhead%
-Def.~\ref{def:zero} & \lean{IsZeroState}, \lean{ZeroState}, \lean{zeroCount} & HS & cfe1b55\\
-Def.~\ref{def:repair} & \lean{tailDist}, \lean{RepairBound}, \lean{RandomFamily.RepairBoundFor} & HP & dead080\\
-Rem.~\ref{rem:gadget} & paper only & & \\
-Prop.~\ref{prop:small} & paper only, proved by exhaustion with \texttt{zero\_states\_small.py} & & \\
-Def.~\ref{def:blocks} & \lean{Blocks}, \lean{IsZeroForcing} & HP & dead080\\
-Lemma~\ref{lem:forcing} & \lean{isZeroForcing\_of\_blocks} & HP & dead080\\
-Lemma~\ref{lem:forcing} & \lean{not\_ham\_glue} & HS & cfe1b55\\
-Prop.~\ref{prop:witness} & \lean{sixMatching}, \lean{blocks\_sixMatching}, \lean{stdMatching}, \lean{blocks\_stdMatching}, \lean{exists\_zeroForcing}, \lean{nonempty\_zeroState} & HP & dead080\\
-Def.~\ref{def:sub} & \lean{Subordinate} & HP & dead080\\
-Lemma~\ref{lem:pullback} & \lean{factor\_subordinate}, \lean{pullback\_invariant} & HP & dead080\\
-Thm.~\ref{thm:cover} & \lean{ham\_proj}, \lean{Covering.card\_ham\_le}, \lean{isUnit\_sub\_of\_ham}, \lean{isZeroState\_of\_subordinate}, \lean{isZeroState\_of\_subordinate\_canonical}, \lean{blocks\_lift} & HP & dead080\\
-Rem.~\ref{rem:notmono} & \lean{Witness.rho\_not\_monotone}, \lean{Witness.two\_le\_tailDist\_baseTail}, \lean{Witness.tailDist\_baseZero}, \lean{Witness.tailDist\_liftZero}, \lean{Witness.not\_subordinate\_liftZero} & HP & dead080\\
-Lemma~\ref{lem:ball} & \lean{card\_tailDist\_le}, \lean{sum\_choose\_mul\_doubleFactorial\_le} & HP & dead080\\
-Thm.~\ref{thm:ballcount} & \lean{repair\_count}, \lean{doubleFactorial\_le\_zeroCount\_mul}, \lean{density\_ge}, \lean{class\_count}, \lean{RandomFamily.doubleFactorial\_le\_card\_zeroStates\_mul} & HP & dead080\\
-Prop.~\ref{prop:census} & \lean{PSL211.zeroCount\_six}, \lean{PSL211.isZeroState\_iff}, \lean{WittSix.range\_zSix}, \lean{WittSix.pBase\_mate}, \lean{WittSix.pTwo\_eq\_zeroState}, \lean{WittSix.mu\_smul\_zBase} & HP & dead080\\
-Rem.~\ref{rem:orbits} & \lean{WittSix.range\_oSeven}, \lean{WittSix.oSeven\_injective}; the count of three orbits is deduced on paper from these, and the identification with~\cite[Example~5.1]{BK26} is paper only & HP & dead080\\
-Prop.~\ref{prop:halves} & \lean{PSL211.sideA} (this is $Z_6^+$, and $Z_6^-$ is its complement), \lean{PSL211.card\_sideA}, \lean{PSL211.keepsSides\_of\_mem\_closure}, \lean{PSL211.exists\_mem\_closure\_smul\_eq}, \lean{PSL211.mate\_ne\_of\_side}, \lean{PSL211.exists\_mate\_eq\_of\_side}, \lean{PSL211.D\_swaps\_sides} & HP & dead080\\
-Thm.~\ref{thm:pgl} & \lean{PSL211.S\_not\_mem\_autGroup}, \lean{PSL211.card\_closure\_TS}, \lean{PSL211.mem\_closure\_TS\_iff}, \lean{PSL211.card\_closure\_TSD}, \lean{PSL211.mem\_closure\_TSD\_iff}, \lean{PSL211.closure\_le\_symZero}; the maps $\tau,\iota,d_2$ are \lean{PSL211.T}, \lean{PSL211.S}, \lean{PSL211.D} & HP & dead080\\
+Def.~\ref{def:zero} & \lean{IsZeroState}, \lean{ZeroState}, \lean{zeroCount} & HS & c7b3809\\
+Def.~\ref{def:repair} & \lean{tailDist}, \lean{RepairBound}, \lean{RandomFamily.RepairBoundFor} & HP & 74bfc5b\\
+Rem.~\ref{rem:gadget} & \lean{matchDist}, \lean{RandomFamily.CoverBoundFor}, \lean{RandomFamily.coverRadius}, \lean{RandomFamily.repairRadius}, \lean{RandomFamily.repairBoundFor\_of\_coverBoundFor}, \lean{RandomFamily.coverBoundFor\_of\_repairBoundFor}, \lean{RandomFamily.repairRadius\_le\_coverRadius}, \lean{RandomFamily.coverRadius\_le\_repairRadius\_add}, \lean{RandomFamily.repairRadius\_le\_repairRadius\_add} & HP & 74bfc5b\\
+Prop.~\ref{prop:small} & \lean{SmallCases.zeroCount\_eq\_zero\_of\_le\_five}, \lean{SmallCases.isEmpty\_zeroState\_of\_le\_five}; also proved by exhaustion with \texttt{zero\_states\_small.py} & HP & 74bfc5b\\
+Def.~\ref{def:blocks} & \lean{Blocks}, \lean{IsZeroForcing} & HP & 74bfc5b\\
+Lemma~\ref{lem:forcing} & \lean{isZeroForcing\_of\_blocks} & HP & 74bfc5b\\
+Lemma~\ref{lem:forcing} & \lean{not\_ham\_glue} & HS & c7b3809\\
+Prop.~\ref{prop:witness} & \lean{sixMatching}, \lean{blocks\_sixMatching}, \lean{stdMatching}, \lean{blocks\_stdMatching}, \lean{exists\_zeroForcing}, \lean{nonempty\_zeroState} & HP & 74bfc5b\\
+Def.~\ref{def:sub} & \lean{Subordinate} & HP & 74bfc5b\\
+Lemma~\ref{lem:pullback} & \lean{factor\_subordinate}, \lean{pullback\_invariant} & HP & 74bfc5b\\
+Thm.~\ref{thm:cover} & \lean{ham\_proj}, \lean{Covering.card\_ham\_le}, \lean{isUnit\_sub\_of\_ham}, \lean{isZeroState\_of\_subordinate}, \lean{isZeroState\_of\_subordinate\_canonical}, \lean{blocks\_lift} & HP & 74bfc5b\\
+Rem.~\ref{rem:notmono} & \lean{Witness.rho\_not\_monotone}, \lean{Witness.two\_le\_tailDist\_baseTail}, \lean{Witness.tailDist\_baseZero}, \lean{Witness.tailDist\_liftZero}, \lean{Witness.not\_subordinate\_liftZero} & HP & 74bfc5b\\
+Lemma~\ref{lem:ball} & \lean{card\_tailDist\_le}, \lean{sum\_choose\_mul\_doubleFactorial\_le} & HP & 74bfc5b\\
+Thm.~\ref{thm:ballcount} & \lean{repair\_count}, \lean{doubleFactorial\_le\_zeroCount\_mul}, \lean{density\_ge}, \lean{class\_count}, \lean{RandomFamily.doubleFactorial\_le\_card\_zeroStates\_mul} & HP & 74bfc5b\\
+Prop.~\ref{prop:census} & \lean{PSL211.zeroCount\_six}, \lean{PSL211.isZeroState\_iff}, \lean{WittSix.range\_zSix}, \lean{WittSix.pBase\_mate}, \lean{WittSix.pTwo\_eq\_zeroState}, \lean{WittSix.mu\_smul\_zBase} & HP & 74bfc5b\\
+Rem.~\ref{rem:orbits} & \lean{WittSix.range\_oSeven}, \lean{WittSix.oSeven\_injective}; the count of three orbits is deduced on paper from these, and the identification with~\cite[Example~5.1]{BK26} is paper only & HP & 74bfc5b\\
+Prop.~\ref{prop:halves} & \lean{PSL211.sideA} (this is $Z_6^+$, and $Z_6^-$ is its complement), \lean{PSL211.card\_sideA}, \lean{PSL211.keepsSides\_of\_mem\_closure}, \lean{PSL211.exists\_mem\_closure\_smul\_eq}, \lean{PSL211.mate\_ne\_of\_side}, \lean{PSL211.exists\_mate\_eq\_of\_side}, \lean{PSL211.D\_swaps\_sides} & HP & 74bfc5b\\
+Thm.~\ref{thm:pgl} & \lean{PSL211.S\_not\_mem\_autGroup}, \lean{PSL211.card\_closure\_TS}, \lean{PSL211.mem\_closure\_TS\_iff}, \lean{PSL211.card\_closure\_TSD}, \lean{PSL211.mem\_closure\_TSD\_iff}, \lean{PSL211.closure\_le\_symZero}; the maps $\tau,\iota,d_2$ are \lean{PSL211.T}, \lean{PSL211.S}, \lean{PSL211.D} & HP & 74bfc5b\\
 Rem.~\ref{rem:ck} & paper only,~\cite[Thm.~1]{CK93} & & \\
-Thm.~\ref{thm:witt} & \lean{WittSix.wittBridge\_six}, \lean{WittSix.finrank\_zeroSpan}, \lean{WittSix.zeroSpan\_le\_orthogonal}, \lean{WittSix.finrank\_oSevenSpan}, \lean{WittSix.oSevenSpan\_eq\_orthogonal}, \lean{WittSix.zeroSpan\_eq\_orthogonal}, \lean{WittSix.rrSpan\_le\_oSevenSpan}, \lean{WittSix.rrSpan\_le\_orthogonal\_zeroSpan}, \lean{finrank\_rrSpan\_of\_four\_le}; in~(3), the codimension and the equality $\Phi\cap R{(\cO_7)}^\perp=\varphi(Z_6)$ are deduced on paper from these and the next row & HP & dead080\\
-Thm.~\ref{thm:witt} & \lean{isZeroState\_iff\_mem\_orthogonal\_rrSpan} & HS & cfe1b55\\
-Lemma~\ref{lem:greedy} & \lean{exists\_greedy} & HP & dead080\\
-Lemma~\ref{lem:surgery} & \lean{exists\_repair}, \lean{exists\_zeroState\_repair} & HP & dead080\\
-Lemma~\ref{lem:chord} & \lean{SumCover.blocks\_baseCore}, in the case used in Proposition~\ref{prop:sumcover}, chords of distinct centers & HP & dead080\\
-Prop.~\ref{prop:sumcover} & \lean{SumCover.no\_conflict}, \lean{SumCover.isPartialMatching\_baseCore}, \lean{SumCover.mem\_openFactors\_or}, \lean{SumCover.card\_baseCore\_add\_le}, \lean{SumCover.exists\_sumCover\_core}, \lean{exists\_zeroForcing\_core} & HP & dead080\\
-Thm.~\ref{thm:sqrt} & \lean{repair\_bound}, \lean{repairBound} & HP & dead080\\
-Cor.~\ref{cor:weakdensity} & \lean{doubleFactorial\_le\_zeroCount\_mul\_pow\_repair}, \lean{density\_ge\_repair\_rpow} & HP & dead080\\
-Lemma~\ref{lem:hamcount} & \lean{PerfectMatching.card\_ham\_le}, \lean{card\_ham\_eq} & HP & dead080\\
-Prop.~\ref{prop:partial} & \lean{doubleFactorial\_le\_zeroCount\_add} & HP & dead080\\
-Lemma~\ref{lem:nearcore} & \lean{NearCore.exists\_add\_eq}, \lean{card\_nearCore\_le\_sqrt}, \lean{blocks\_nearCore}, \lean{card\_openFactors\_le} & HP & dead080\\
-Thm.~\ref{thm:density} & \lean{twentyfour\_mul\_le}, \lean{doubleFactorial\_le\_pow\_mul}, \lean{doubleFactorial\_le\_zeroCount\_mul\_pow\_of\_le}, \lean{doubleFactorial\_le\_pow\_of\_le}, \lean{doubleFactorial\_le\_zeroCount\_mul\_pow}, \lean{density\_ge\_rpow} & HP & dead080\\
-\S\ref{subsec:factortail} & \lean{FactorCap.capCenter}, \lean{FactorCap.factorTail}, \lean{FactorCap.capAffine} & HP & dead080\\
-Lemma~\ref{lem:segments} & in the cases used in Section~\ref{sec:factor}, \lean{zigPos}, \lean{not\_ham\_of\_segments} (the non-Hamiltonian direction, as used in Proposition~\ref{prop:unit}), \lean{LowerBound.sameCycle\_of\_arcs}, \lean{LowerBound.ham\_of\_realCell7} and \lean{LowerBound.ham\_of\_realCell8} (the Hamiltonian direction for the cases $e=e_\infty$ and $e=e_x$ of Section~\ref{subsec:ktwo} at prime $q$, proved through the permutation $\Psi$ of Lemma~\ref{lem:theoremS}) & HP & dead080\\
-Lemma~\ref{lem:cells} & in the cases used in Section~\ref{sec:factor}, \lean{FactorCap.not\_farey\_hit\_of\_coprime}, \lean{LowerBound.cellWitOK7\_spec}, \lean{LowerBound.diskOK\_spec}, \lean{LowerBound.lineWitOK\_spec}, one for each kind of region & HP & dead080\\
-Def.~\ref{def:cap} & \lean{FactorCap.capMatching}, \lean{FactorCap.capState} & HP & dead080\\
-Lemma~\ref{lem:nonunit} & \lean{FactorCap.not\_ham\_capMatching\_of\_not\_isUnit} & HP & dead080\\
-Prop.~\ref{prop:unit} & \lean{FactorCap.not\_ham\_capMatching}, \lean{FactorCap.exists\_checked\_cell} & HP & dead080\\
-Thm.~\ref{thm:cap} & \lean{FactorCap.isZeroState\_capMatching\_of\_coprime}, \lean{FactorCap.tailDist\_capState}, \lean{FactorCap.factorTail\_cap\_of\_coprime} & HP & dead080\\
-Lemma~\ref{lem:theoremS} & \lean{RoundRobin.ham\_factor\_iff\_sameCycle} & HP & dead080\\
-Thm.~\ref{thm:kone} & \lean{LowerBound.sameCycle\_of\_arcs}, \lean{LowerBound.exists\_ham\_of\_agree}, \lean{LowerBound.ordFour}, \lean{LowerBound.ordEight}, \lean{LowerBound.coverGoal\_table}, \lean{one\_le\_tailDist\_factorTail}, \lean{not\_repairBound\_zero} & HP & dead080\\
-Lemma~\ref{lem:hermite} & \lean{LowerBound.exists\_shortVector}, \lean{LowerBound.exists\_eq\_smul\_add\_of\_inLattice}, \lean{LowerBound.dvd\_cross\_of\_inLattice}; in~(4), the spacing $1/\ell$ and the step are paper only & HP & dead080\\
-Lemma~\ref{lem:disk} & \lean{LowerBound.exists\_inLattice\_dist\_lt} & HP & dead080\\
-Thm.~\ref{thm:ktwo} & \lean{two\_le\_tailDist\_factorTail}, \lean{two\_le\_tailDist\_factorTail\_of\_ne}, \lean{LowerBound.shortVector\_or\_forall\_disk}, \lean{LowerBound.threshold\_two\_one\_three\_seven}, \lean{LowerBound.exists\_ham\_finite}, \lean{LowerBound.exists\_cell7}, \lean{LowerBound.exists\_cell7\_small}, \lean{LowerBound.exists\_cert8}, \lean{LowerBound.lineGood\_of\_le\_900}, \lean{LowerBound.lineGood\_of\_le\_2468}, \lean{LowerBound.lineGoodAt\_of\_lt\_1177} & HP & dead080\\
-Rem.~\ref{rem:thirteen} & paper only, proved by exhaustion with \texttt{repair\_radius\_small.py} & & \\
-Prop.~\ref{prop:thirteen} & \lean{two\_le\_tailDist\_tail7}, \lean{not\_repairBound\_one\_seven} & HP & dead080\\
-Cor.~\ref{cor:ktwo} & \lean{not\_repairBound\_one\_of\_prime} & HP & dead080\\
+Thm.~\ref{thm:witt} & \lean{WittSix.wittBridge\_six}, \lean{WittSix.finrank\_zeroSpan}, \lean{WittSix.zeroSpan\_le\_orthogonal}, \lean{WittSix.finrank\_oSevenSpan}, \lean{WittSix.oSevenSpan\_eq\_orthogonal}, \lean{WittSix.zeroSpan\_eq\_orthogonal}, \lean{WittSix.rrSpan\_le\_oSevenSpan}, \lean{WittSix.rrSpan\_le\_orthogonal\_zeroSpan}, \lean{finrank\_rrSpan\_of\_four\_le}; in~(3), the codimension and the equality $\Phi\cap R{(\cO_7)}^\perp=\varphi(Z_6)$ are deduced on paper from these and the next row & HP & 74bfc5b\\
+Thm.~\ref{thm:witt} & \lean{isZeroState\_iff\_mem\_orthogonal\_rrSpan} & HS & c7b3809\\
+Lemma~\ref{lem:greedy} & \lean{exists\_greedy} & HP & 74bfc5b\\
+Lemma~\ref{lem:surgery} & \lean{exists\_repair}, \lean{exists\_zeroState\_repair} & HP & 74bfc5b\\
+Lemma~\ref{lem:chord} & \lean{chord}, \lean{chord\_union\_closed}, \lean{blocks\_of\_chord}; the case of Proposition~\ref{prop:sumcover} is \lean{SumCover.blocks\_baseCore} & HP & 74bfc5b\\
+Prop.~\ref{prop:sumcover} & \lean{SumCover.no\_conflict}, \lean{SumCover.isPartialMatching\_baseCore}, \lean{SumCover.mem\_openFactors\_or}, \lean{SumCover.card\_baseCore\_add\_le}, \lean{SumCover.exists\_sumCover\_core}, \lean{exists\_zeroForcing\_core} & HP & 74bfc5b\\
+Thm.~\ref{thm:sqrt} & \lean{repair\_bound}, \lean{repairBound} & HP & 74bfc5b\\
+Cor.~\ref{cor:weakdensity} & \lean{doubleFactorial\_le\_zeroCount\_mul\_pow\_repair}, \lean{density\_ge\_repair\_rpow} & HP & 74bfc5b\\
+Lemma~\ref{lem:hamcount} & \lean{PerfectMatching.card\_ham\_le}, \lean{card\_ham\_eq} & HP & 74bfc5b\\
+Prop.~\ref{prop:partial} & \lean{doubleFactorial\_le\_zeroCount\_add} & HP & 74bfc5b\\
+Lemma~\ref{lem:nearcore} & \lean{NearCore.exists\_add\_eq}, \lean{card\_nearCore\_le\_sqrt}, \lean{blocks\_nearCore}, \lean{card\_openFactors\_le} & HP & 74bfc5b\\
+Thm.~\ref{thm:density} & \lean{twentyfour\_mul\_le}, \lean{doubleFactorial\_le\_pow\_mul}, \lean{doubleFactorial\_le\_zeroCount\_mul\_pow\_of\_le}, \lean{doubleFactorial\_le\_pow\_of\_le}, \lean{doubleFactorial\_le\_zeroCount\_mul\_pow}, \lean{density\_ge\_rpow} & HP & 74bfc5b\\
+\S\ref{subsec:factortail} & \lean{FactorCap.capCenter}, \lean{FactorCap.factorTail}, \lean{FactorCap.capAffine} & HP & 74bfc5b\\
+Lemma~\ref{lem:segments} & in the cases used in Section~\ref{sec:factor}, \lean{zigPos}, \lean{not\_ham\_of\_segments} (the non-Hamiltonian direction, as used in Proposition~\ref{prop:unit}), \lean{LowerBound.sameCycle\_of\_arcs}, \lean{LowerBound.ham\_of\_realCell7} and \lean{LowerBound.ham\_of\_realCell8} (the Hamiltonian direction for the cases $e=e_\infty$ and $e=e_x$ of Section~\ref{subsec:ktwo} at prime $q$, proved through the permutation $\Psi$ of Lemma~\ref{lem:theoremS}) & HP & 74bfc5b\\
+Lemma~\ref{lem:cells} & \lean{Cells.cells\_const}, \lean{Cells.cells\_const\_linear}; the cases used in Section~\ref{sec:factor} are \lean{FactorCap.not\_farey\_hit\_of\_coprime}, \lean{LowerBound.cellWitOK7\_spec}, \lean{LowerBound.diskOK\_spec} and \lean{LowerBound.lineWitOK\_spec}, one for each kind of region & HP & 74bfc5b\\
+Def.~\ref{def:cap} & \lean{FactorCap.capMatching}, \lean{FactorCap.capState} & HP & 74bfc5b\\
+Lemma~\ref{lem:nonunit} & \lean{FactorCap.not\_ham\_capMatching\_of\_not\_isUnit} & HP & 74bfc5b\\
+Prop.~\ref{prop:unit} & \lean{FactorCap.not\_ham\_capMatching}, \lean{FactorCap.exists\_checked\_cell} & HP & 74bfc5b\\
+Thm.~\ref{thm:cap} & \lean{FactorCap.isZeroState\_capMatching\_of\_coprime}, \lean{FactorCap.tailDist\_capState}, \lean{FactorCap.factorTail\_cap\_of\_coprime} & HP & 74bfc5b\\
+Lemma~\ref{lem:theoremS} & \lean{RoundRobin.ham\_factor\_iff\_sameCycle} & HP & 74bfc5b\\
+Thm.~\ref{thm:kone} & \lean{LowerBound.sameCycle\_of\_arcs}, \lean{LowerBound.exists\_ham\_of\_agree}, \lean{LowerBound.ordFour}, \lean{LowerBound.ordEight}, \lean{LowerBound.coverGoal\_table}, \lean{one\_le\_tailDist\_factorTail}, \lean{not\_repairBound\_zero} & HP & 74bfc5b\\
+Lemma~\ref{lem:hermite} & \lean{LowerBound.exists\_shortVector}, \lean{LowerBound.exists\_eq\_smul\_add\_of\_inLattice}, \lean{LowerBound.dvd\_cross\_of\_inLattice}; in~(4), the spacing $1/\ell$ and the step are paper only & HP & 74bfc5b\\
+Lemma~\ref{lem:disk} & \lean{LowerBound.exists\_inLattice\_dist\_lt} & HP & 74bfc5b\\
+Thm.~\ref{thm:ktwo} & \lean{two\_le\_tailDist\_factorTail}, \lean{two\_le\_tailDist\_factorTail\_of\_ne}, \lean{LowerBound.shortVector\_or\_forall\_disk}, \lean{LowerBound.threshold\_two\_one\_three\_seven}, \lean{LowerBound.exists\_ham\_finite}, \lean{LowerBound.exists\_cell7}, \lean{LowerBound.exists\_cell7\_small}, \lean{LowerBound.exists\_cert8}, \lean{LowerBound.lineGood\_of\_le\_900}, \lean{LowerBound.lineGood\_of\_le\_2468}, \lean{LowerBound.lineGoodAt\_of\_lt\_1177} & HP & 74bfc5b\\
+Rem.~\ref{rem:thirteen} & \lean{ThirteenCap.rho\_factorTail\_thirteen}, \lean{ThirteenCap.isLeast\_tailDist\_factorTail\_thirteen}; the count of $30$ tails is paper only, proved by exhaustion with \texttt{repair\_radius\_small.py} & HP & 74bfc5b\\
+Prop.~\ref{prop:thirteen} & \lean{two\_le\_tailDist\_tail7}, \lean{not\_repairBound\_one\_seven} & HP & 74bfc5b\\
+Cor.~\ref{cor:ktwo} & \lean{not\_repairBound\_one\_of\_prime} & HP & 74bfc5b\\
 Rem.~\ref{rem:smallradii} & paper only, proved by exhaustion with \texttt{repair\_radius\_small.py} & & \\
-Lemma~\ref{lem:pn} & \lean{card\_ham\_eq}, \lean{prob\_hamEvent\_eq}, \lean{mul\_sq\_sum\_prob\_hamEvent}, \lean{sub\_le\_sum\_prob\_hamEvent}, \lean{sum\_prob\_hamEvent\_le} & HP & dead080\\
+Lemma~\ref{lem:pn} & \lean{card\_ham\_eq}, \lean{prob\_hamEvent\_eq}, \lean{mul\_sq\_sum\_prob\_hamEvent}, \lean{sub\_le\_sum\_prob\_hamEvent}, \lean{sum\_prob\_hamEvent\_le} & HP & 74bfc5b\\
 Lemma~\ref{lem:pn} & \lean{Real.Wallis.le\_W}, \lean{Real.Wallis.W\_le} & Mathlib & 56a0058\\
-Lemma~\ref{lem:first} & \lean{RandomFamily.sum\_card\_zeroStates} & HP & dead080\\
-Thm.~\ref{thm:aprime} & \lean{RandomFamily.kAPrime}, \lean{RandomFamily.corollaryAPrime\_good} & HP & dead080\\
-Lemma~\ref{lem:second} & \lean{RandomFamily.sum\_card\_zeroStates\_sq}, \lean{RandomFamily.sq\_sum\_card\_zeroStates\_le}, \lean{RandomFamily.card\_emptyFamilies\_le} & HP & dead080\\
-Lemma~\ref{lem:pairratio} & \lean{jointCount\_eq\_k2Count}, \lean{k2Count\_cons\_one}, \lean{k2Count\_le\_betaK}, \lean{betaK\_step\_four}, \lean{betaK\_step\_three}, \lean{betaK\_step\_two}, \lean{jointCount\_div\_psiK\_sq\_le}, \lean{RandomFamily.card\_agree\_ge\_le} & HP & dead080\\
-Prop.~\ref{prop:nonvac} & \lean{RandomFamily.sum\_sq\_delta\_eq}, \lean{RandomFamily.card\_emptyFamilies\_le\_of\_cGen}, \lean{RandomFamily.card\_emptyFamilies\_le\_hundred} & HP & dead080\\
-Prop.~\ref{prop:levelone} & \lean{sum\_shared2}, \lean{sum\_shared2\_mul}, \lean{sum\_hamInd\_shared2}, \lean{levelOneKer\_comm}, \lean{sum\_levelOneKer}, \lean{levelOneKer\_mul\_self}, \lean{hamMat\_levelOneKer}, \lean{sum\_levelOneKer\_self} & HP & dead080\\
-Def.~\ref{def:leveltwo} & \lean{LevelTwoBound} & HP & dead080\\
-Prop.~\ref{prop:cgen} & \lean{sum\_hamApply\_restVec\_sq}, \lean{cGen\_eq\_levelOne\_add}, \lean{card\_pm\_le\_mul\_hamDeg}, \lean{RandomFamily.cGen\_le\_of\_levelTwoBound}, \lean{RandomFamily.cGen\_le\_quarter\_of\_levelTwo} & HP & dead080\\
+Lemma~\ref{lem:first} & \lean{RandomFamily.sum\_card\_zeroStates}, \lean{RandomFamily.meanZeroStates}, \lean{RandomFamily.meanZeroStates\_eq} & HP & 74bfc5b\\
+Lemma~\ref{lem:second} & \lean{RandomFamily.sum\_card\_zeroStates\_sq}, \lean{RandomFamily.sum\_pairX}, \lean{RandomFamily.relVar}, \lean{RandomFamily.sum\_sq\_sub\_meanZeroStates} & HP & 74bfc5b\\
+Lemma~\ref{lem:pairratio} & \lean{jointCount\_eq\_k2Count}, \lean{k2Count\_cons\_one}, \lean{k2Count\_le\_betaK}, \lean{betaK\_step\_four}, \lean{betaK\_step\_three}, \lean{betaK\_step\_two}, \lean{jointCount\_div\_psiK\_sq\_le}, \lean{RandomFamily.card\_agree\_ge\_le} & HP & 74bfc5b\\
+Prop.~\ref{prop:nonvac} & \lean{RandomFamily.sum\_sq\_delta\_eq}, \lean{RandomFamily.relVar\_le\_of\_cGen}, \lean{RandomFamily.relVar\_le\_hundred} & HP & 74bfc5b\\
+Prop.~\ref{prop:levelone} & \lean{sum\_shared2}, \lean{sum\_shared2\_mul}, \lean{sum\_hamInd\_shared2}, \lean{levelOneKer\_comm}, \lean{sum\_levelOneKer}, \lean{levelOneKer\_mul\_self}, \lean{hamMat\_levelOneKer}, \lean{sum\_levelOneKer\_self} & HP & 74bfc5b\\
+Def.~\ref{def:leveltwo} & \lean{LevelTwoBound} & HP & 74bfc5b\\
+Prop.~\ref{prop:cgen} & \lean{sum\_hamApply\_restVec\_sq}, \lean{cGen\_eq\_levelOne\_add}, \lean{card\_pm\_le\_mul\_hamDeg}, \lean{RandomFamily.cGen\_le\_of\_levelTwoBound}, \lean{RandomFamily.cGen\_le\_quarter\_of\_levelTwo} & HP & 74bfc5b\\
 Thm.~\ref{thm:leveltwo} & paper only, a hypothesis in Lean & & \\
-Thm.~\ref{mthm:random} & \lean{RandomFamily.card\_emptyFamilies\_le\_hundred\_of\_levelTwo}, \lean{RandomFamily.nonvacuity\_corollaryAPrime\_of\_levelTwo}, with Thm.~\ref{thm:leveltwo} as hypothesis & HP & dead080\\
-Def.~\ref{def:event} & \lean{IsEquivFamily}, \lean{isEquivFamily\_hamEvent}, \lean{familyRepairBound\_hamEvent\_iff} & HP & dead080\\
-Def.~\ref{def:robust} & \lean{IsRobust}, \lean{coverChange} & HP & dead080\\
-Lemma~\ref{lem:robustfacts} & \lean{isRobust\_law}, \lean{isRobust\_coverage} & HP & dead080\\
-Lemma~\ref{lem:hole} & \lean{Obstruction.holeFamily}, \lean{holeSet}, \lean{hole}, \lean{card\_ball\_tail\_le}, \lean{prob\_holeSet\_le}, \lean{card\_coverage\_change\_le\_of\_radius} & HP & dead080\\
-Thm.~\ref{thm:nogo} & \lean{hole\_isRobust}, \lean{ngA\_c}, \lean{ngA\_d} & HP & dead080\\
-Rem.~\ref{rem:certtwo} & \lean{certTwoClass}, \lean{smul\_mem\_certTwoClass\_iff}, \lean{ngA\_c\_certTwo} & HP & dead080\\
-Lemma~\ref{lem:telescope} & \lean{SizeBias.IsLaw.cdf\_zero\_mul\_pow\_mul\_prod\_le}, \lean{hamLaw\_zero\_mul\_pow\_mul\_prod\_le} & HP & dead080\\
-Thm.~\ref{thm:fixed} & \lean{one\_le\_hamLaw\_zero\_mul}, \lean{prod\_hamBottomRatio\_le}, \lean{exists\_hamBottomRatio\_le} & HP & dead080\\
-Thm.~\ref{thm:growing} & \lean{hamLaw\_zero\_le\_of\_le\_hamBottomRatio}, \lean{not\_repairBound\_of\_le\_hamBottomRatio}, \lean{not\_boundedRadius\_of\_le\_hamBottomRatio} & HP & dead080\\
+Thm.~\ref{mthm:random} & \lean{RandomFamily.kChebyshev}, \lean{RandomFamily.relVar\_le\_of\_levelTwo}, \lean{RandomFamily.card\_le\_abs\_sub\_mul\_sq\_le}, \lean{RandomFamily.card\_not\_window\_le}, \lean{RandomFamily.two\_mul\_exp\_neg\_mul\_pow\_le\_one}, \lean{RandomFamily.not\_repairBoundFor\_of\_card\_lt}, \lean{RandomFamily.chebyshev\_of\_relVar}, \lean{RandomFamily.chebyshev\_of\_levelTwo}, with Thm.~\ref{thm:leveltwo} as hypothesis & HP & 74bfc5b\\
+Cor.~\ref{cor:concentration} & \lean{RandomFamily.concentration\_of\_relVar}, \lean{RandomFamily.concentration\_of\_levelTwo}, with Thm.~\ref{thm:leveltwo} as hypothesis & HP & 74bfc5b\\
+Rem.~\ref{rem:markov} & \lean{RandomFamily.kAPrime}, \lean{RandomFamily.corollaryAPrime\_good}, \lean{RandomFamily.kAPrime\_add\_one\_le\_kChebyshev} & HP & 74bfc5b\\
+Def.~\ref{def:event} & \lean{IsEquivFamily}, \lean{isEquivFamily\_hamEvent}, \lean{familyRepairBound\_hamEvent\_iff} & HP & 74bfc5b\\
+Def.~\ref{def:robust} & \lean{IsRobust}, \lean{coverChange} & HP & 74bfc5b\\
+Lemma~\ref{lem:robustfacts} & \lean{isRobust\_law}, \lean{isRobust\_coverage} & HP & 74bfc5b\\
+Lemma~\ref{lem:hole} & \lean{Obstruction.holeFamily}, \lean{holeSet}, \lean{hole}, \lean{card\_ball\_tail\_le}, \lean{prob\_holeSet\_le}, \lean{card\_coverage\_change\_le\_of\_radius} & HP & 74bfc5b\\
+Thm.~\ref{thm:nogo} & \lean{hole\_isRobust}, \lean{ngA\_c}, \lean{ngA\_d} & HP & 74bfc5b\\
+Rem.~\ref{rem:certtwo} & \lean{certTwoClass}, \lean{smul\_mem\_certTwoClass\_iff}, \lean{ngA\_c\_certTwo} & HP & 74bfc5b\\
+Lemma~\ref{lem:telescope} & \lean{SizeBias.IsLaw.cdf\_zero\_mul\_pow\_mul\_prod\_le}, \lean{hamLaw\_zero\_mul\_pow\_mul\_prod\_le} & HP & 74bfc5b\\
+Thm.~\ref{thm:fixed} & \lean{one\_le\_hamLaw\_zero\_mul}, \lean{prod\_hamBottomRatio\_le}, \lean{exists\_hamBottomRatio\_le} & HP & 74bfc5b\\
+Thm.~\ref{thm:growing} & \lean{hamLaw\_zero\_le\_of\_le\_hamBottomRatio}, \lean{not\_repairBound\_of\_le\_hamBottomRatio}, \lean{not\_boundedRadius\_of\_le\_hamBottomRatio} & HP & 74bfc5b\\
 \bottomrule
 \end{longtable}
 \endgroup
