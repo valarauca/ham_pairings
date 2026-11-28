@@ -1,0 +1,374 @@
+import Clifford.QuadraticForm
+import Repair.TriplyEven
+
+/-!
+# The 2-adic weight law of the fingerprint code (COD-313)
+
+Let `|V| = 2m`, let `C_m` be the fingerprint code (`W V` read in `𝔽₂^𝓜`), `wt(u) = #{P | u(P) = 1}`
+and `Q` the Hamiltonian-pair quadratic form (`hamQuad`, `existsUnique_quadraticForm`, ham-spin
+c7b3809). This file proves the step of `results/parity-apps-contra.md` §§4.2–4.3 (organize-archive
+d6e5620), checked in `results/parity-apps-factcheck-contra.md` §3 (d6e5620), in the form planned in
+`results/mine-parity-apps.md` item (a) (organize-archive 1130fbd).
+
+* The star restriction. For a union `A` of edges of `R`, `starW` is the pullback along
+  `X ↦ X ∪ R'` (`glue`, `comp_glue_mem_W`, ham_pairings main 253909e), and `edgeStarW R v` is the
+  case `A = V ∖ {v, R(v)}`. `edgeStarW_rowW` : `y(φ(P)) = 0` if `v R(v) ∈ P` and
+  `y(φ(P)) = φ(P/e)` otherwise, with `P/e = contract R P A`. Clifford.Brauer's `cup` and
+  `boundary` (ham-spin c7b3809) would serve, but that module is not built in the shared package,
+  so the edge case is derived here from `glue` and `contract`.
+* `glue_contract_compl_pair`, `rowW_glue_contract_compl_pair` : `(P/vw) ∪ vw = (P(v) w) P`, whose
+  fingerprint is `(1 + Γ_vw) φ(P)`.
+* `fpForm_edgeStarW` : `⟨y_e f, y_e g⟩ = ⟨f, (1 + Γ_e) g⟩`, so the star restriction is adjoint to
+  the edge-star inclusion `L_e ≅ W_(m-1)`.
+* `sum_one_add_Γ` : `Σ_(w ≠ v) (1 + Γ_vw) = (m - 1) · 1` on `W V`. Pair the vertices `w ≠ v, P(v)`
+  along `P` and use `Γ_vw + Γ_(v P(w)) = Γ_(w P(w))` (`Γ_add_Γ_add_Γ`, ham-spin c7b3809).
+* (i) `sum_fpForm_edgeStarW`, `sum_H_contract` : the contraction-sum identity
+  `Σ_x H[P/vx, R/vx] = (m - 1) H[P, R]` over `𝔽₂`, the terms with `vx ∈ P ∪ R` being `0`.
+* (ii) `starQuad`, `starQuad_eq_of_even`, `starQuad_eq_zero_of_odd` :
+  `Q̂(u) = Σ_(x ≠ v) Q_(m-1)(y_vx(u))` equals `Q` for even `m` and `0` for odd `m`.
+* (iii) `card_eq_sum_card_edgeStarW` : `wt_m(u) = Σ_x wt_(m-1)(y_vx(u))`. `WeightLaw V` is
+  `wt ≡ 8Q (mod 16)` on `W V`. `weightLaw_of_even` lifts it from `m - 1` to even `m`,
+  `sixteen_dvd_card_of_odd` turns it into `16 ∣ wt` at odd `m`.
+* The `m = 5` base `WeightLawFive` is carried as a hypothesis, stated on `Fin 10` with
+  `hamQuad 0 1 2`, and `weightLaw_of_card_eq_ten` transports it to every `|V| = 10`.
+  `weightLaw_of_card_eq_twelve` : `wt ≡ 8Q (mod 16)` at `m = 6`.
+  `sixteen_dvd_card_apply_eq_one`, `sixteen_dvd_card_fpForm_eq_one` : `16 ∣ wt` for every `m ≥ 7`.
+-/
+
+namespace Pairing.PerfectMatching
+
+open Equiv Finset
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+private theorem add_self_W (f : W V) : f + f = 0 := by
+  rw [← two_smul F₂ f, show (2 : F₂) = 0 by decide, zero_smul]
+
+section Restriction
+
+/-- The star restriction `W V → W A` along `X ↦ X ∪ R'` (`glue`, ham-spin c7b3809), for a nonempty
+union `A` of edges of `R`. It lands in `W A` by `comp_glue_mem_W` (ham_pairings main 253909e). -/
+noncomputable def starW (R : PerfectMatching V) (A : Finset V) (hA : ∀ v ∈ A, R.mate v ∈ A)
+    (hA0 : A.Nonempty) : W V →ₗ[F₂] W A :=
+  LinearMap.codRestrict (W A) ((LinearMap.funLeft F₂ F₂ (glue R A hA)).comp (W V).subtype)
+    fun f ↦ comp_glue_mem_W R A hA hA0 f.2
+
+/-- `starW` evaluates through `glue` (ham-spin c7b3809). -/
+theorem coe_starW_apply (R : PerfectMatching V) (A : Finset V) (hA : ∀ v ∈ A, R.mate v ∈ A)
+    (hA0 : A.Nonempty) (f : W V) (X : PerfectMatching A) :
+    (starW R A hA hA0 f : PerfectMatching A → F₂) X =
+      (f : PerfectMatching V → F₂) (glue R A hA X) :=
+  rfl
+
+/-- The restriction of a fingerprint is `0` when `P ∪ R'` has a closed cycle
+(`H_glue_of_hasClosedCycle`, ham-spin c7b3809). -/
+theorem starW_rowW_of_hasClosedCycle (R : PerfectMatching V) (A : Finset V)
+    (hA : ∀ v ∈ A, R.mate v ∈ A) (hA0 : A.Nonempty) {P : PerfectMatching V}
+    (hC : HasClosedCycle R P A) : starW R A hA hA0 (rowW P) = 0 := by
+  apply Subtype.ext
+  funext X
+  rw [coe_starW_apply, coe_rowW, H_comm]
+  exact H_glue_of_hasClosedCycle R P A hA hC hA0 X
+
+/-- Otherwise the restriction of `φ(P)` is the fingerprint of `κ_P = contract R P A hA`
+(`H_glue`, ham-spin c7b3809). -/
+theorem starW_rowW_of_not_hasClosedCycle (R : PerfectMatching V) (A : Finset V)
+    (hA : ∀ v ∈ A, R.mate v ∈ A) (hA0 : A.Nonempty) {P : PerfectMatching V}
+    (hC : ¬HasClosedCycle R P A) : starW R A hA hA0 (rowW P) = rowW (contract R P A hA) := by
+  apply Subtype.ext
+  funext X
+  rw [coe_starW_apply, coe_rowW, H_comm, coe_rowW, H_glue R P A hA hC X, H_comm]
+
+/-- `V ∖ {v, w}` is nonempty once `|V| ≥ 3`. -/
+theorem compl_pair_nonempty (hV : 2 < Fintype.card V) (v w : V) :
+    (({v, w} : Finset V)ᶜ).Nonempty := by
+  refine card_pos.mp ?_
+  rw [card_compl]
+  have := card_le_two (a := v) (b := w)
+  omega
+
+/-- The star restriction `y_e : W V → W (V ∖ {v, R(v)})` at the edge `e = v R(v)` of `R`
+(`results/parity-apps-contra.md` §4.1, organize-archive d6e5620). It does not depend on `R` off
+`e`. -/
+noncomputable def edgeStarW (R : PerfectMatching V) (v : V) (hV : 2 < Fintype.card V) :
+    W V →ₗ[F₂] W (({v, R.mate v} : Finset V)ᶜ : Finset V) :=
+  starW R _ (mate_mem_compl_pair rfl) (compl_pair_nonempty hV v (R.mate v))
+
+/-- `edgeStarW R v` evaluates through `glue` (ham-spin c7b3809). -/
+theorem coe_edgeStarW_apply (R : PerfectMatching V) (v : V) (hV : 2 < Fintype.card V) (f : W V)
+    (X : PerfectMatching (({v, R.mate v} : Finset V)ᶜ : Finset V)) :
+    (edgeStarW R v hV f : PerfectMatching _ → F₂) X =
+      (f : PerfectMatching V → F₂) (glue R _ (mate_mem_compl_pair rfl) X) :=
+  rfl
+
+/-- For an edge `vw` of `R`, `P ∪ R'` has a closed cycle off `V ∖ {v, w}` exactly when `vw ∈ P`
+(`HasClosedCycle`, ham-spin c7b3809). -/
+theorem hasClosedCycle_compl_pair_iff {R : PerfectMatching V} {v w : V} (hR : R.mate v = w)
+    (P : PerfectMatching V) : HasClosedCycle R P ({v, w} : Finset V)ᶜ ↔ P.mate v = w := by
+  have hRw : R.mate w = v := by rw [← hR, mate_mate]
+  constructor
+  · rintro ⟨C, ⟨x, hx⟩, hdisj, -, hP⟩
+    have hnot : ∀ y ∈ C, y = v ∨ y = w := fun y hy ↦ by
+      have := disjoint_left.mp hdisj hy
+      simpa only [mem_compl, mem_insert, mem_singleton, not_not] using this
+    rcases hnot x hx with rfl | rfl
+    · rcases hnot _ (hP x hx) with h | h
+      · exact absurd h (P.mate_ne x)
+      · exact h
+    · rcases hnot _ (hP x hx) with h | h
+      · rw [← h, mate_mate]
+      · exact absurd h (P.mate_ne x)
+  · intro h
+    have hPw : P.mate w = v := by rw [← h, mate_mate]
+    refine ⟨{v, w}, ⟨v, mem_insert_self v _⟩, disjoint_compl_right, ?_, ?_⟩
+    · intro x hx
+      rcases mem_insert.mp hx with rfl | hx
+      · rw [hR]
+        simp
+      · rw [mem_singleton.mp hx, hRw]
+        simp
+    · intro x hx
+      rcases mem_insert.mp hx with rfl | hx
+      · rw [h]
+        simp
+      · rw [mem_singleton.mp hx, hPw]
+        simp
+
+/-- For an edge `vw` of `R` not in `P`, gluing `vw` back to the contraction `P/vw`
+(`contract`, `glue`, ham-spin c7b3809) gives `(P(v) w) P`: the path `p v w q` of `P ∪ R'` becomes
+the edges `vw` and `pq`. -/
+theorem glue_contract_compl_pair {R P : PerfectMatching V} {v w : V} (hR : R.mate v = w)
+    (hP : P.mate v ≠ w) :
+    glue R _ (mate_mem_compl_pair hR) (contract R P _ (mate_mem_compl_pair hR)) =
+      swap (P.mate v) w • P := by
+  have hA := mate_mem_compl_pair hR
+  have hvw : v ≠ w := fun h ↦ R.mate_ne v (hR.trans h.symm)
+  have hRw : R.mate w = v := by rw [← hR, mate_mate]
+  have hpv : P.mate v ≠ v := P.mate_ne v
+  have hqv : P.mate w ≠ v := fun h ↦ hP (by rw [← h, mate_mate])
+  have hpq : P.mate w ≠ P.mate v := fun h ↦ hvw (P.mate.injective h).symm
+  have hmem : ∀ x : V, x ∈ ({v, w} : Finset V)ᶜ ↔ x ≠ v ∧ x ≠ w := by
+    intro x
+    simp only [mem_compl, mem_insert, mem_singleton, not_or]
+  have hstep : ∀ (a : (({v, w} : Finset V)ᶜ : Finset V)) (c d : V), P.mate a = c →
+      c ∉ ({v, w} : Finset V)ᶜ → R.mate c = d → P.mate d ∈ ({v, w} : Finset V)ᶜ →
+      ((contract R P _ hA).mate a : V) = P.mate d := by
+    intro a c d hc hcA hd hm
+    have h1 : exitIdx R P _ hA a = 1 := by
+      unfold exitIdx
+      rw [Nat.find_eq_iff]
+      refine ⟨?_, fun k hk ↦ ?_⟩
+      · rwa [oddPt, evenPt_succ, oddPt, evenPt_zero, hc, hd]
+      · obtain rfl : k = 0 := by omega
+        rwa [oddPt, evenPt_zero, hc]
+    rw [contract_mate, coe_contractFun, h1, oddPt, evenPt_succ, oddPt, evenPt_zero, hc, hd]
+  ext x
+  rw [smul_mate, swap_inv]
+  by_cases hxv : x = v
+  · subst hxv
+    rw [glue_mate_of_notMem R _ hA _ (by simp), hR, swap_apply_of_ne_of_ne hpv.symm hvw,
+      swap_apply_left]
+  by_cases hxw : x = w
+  · subst hxw
+    rw [glue_mate_of_notMem R _ hA _ (by simp), hRw, swap_apply_right, mate_mate,
+      swap_apply_of_ne_of_ne hpv.symm hvw]
+  have hx : x ∈ ({v, w} : Finset V)ᶜ := (hmem x).mpr ⟨hxv, hxw⟩
+  rw [glue_mate_of_mem R _ hA _ hx]
+  by_cases hPx : P.mate x ∈ ({v, w} : Finset V)ᶜ
+  · rw [contract_mate_of_mem R P _ hA ⟨x, hx⟩ hPx]
+    have hxp : x ≠ P.mate v := fun h ↦ ((hmem _).mp hPx).1 (by rw [h, mate_mate])
+    have h1 : P.mate x ≠ P.mate v := fun h ↦ hxv (P.mate.injective h)
+    rw [swap_apply_of_ne_of_ne hxp hxw, swap_apply_of_ne_of_ne h1 ((hmem _).mp hPx).2]
+  · have hPx' : P.mate x = v ∨ P.mate x = w := by
+      by_contra hcon
+      push Not at hcon
+      exact hPx ((hmem _).mpr hcon)
+    rcases hPx' with h | h
+    · have hx' : x = P.mate v := by rw [← h, mate_mate]
+      rw [hstep ⟨x, hx⟩ v w h (by simp) hR ((hmem _).mpr ⟨hqv, P.mate_ne w⟩), hx',
+        swap_apply_left, swap_apply_of_ne_of_ne hpq (P.mate_ne w)]
+    · have hx' : x = P.mate w := by rw [← h, mate_mate]
+      rw [hstep ⟨x, hx⟩ w v h (by simp) hRw ((hmem _).mpr ⟨hpv, hP⟩), hx',
+        swap_apply_of_ne_of_ne hpq (P.mate_ne w), mate_mate, swap_apply_right]
+
+/-- `φ((P/vw) ∪ vw) = (1 + Γ_vw) φ(P)` for an edge `vw` of `R` not in `P`. By
+`glue_contract_compl_pair` the left side is `Γ_(P(v) w) φ(P)`, and
+`Γ_(P(v) w) = Γ_(v P(v)) + Γ_vw` (`Γ_add_Γ_add_Γ`, ham-spin c7b3809) with
+`Γ_(v P(v)) φ(P) = φ(P)`. -/
+theorem rowW_glue_contract_compl_pair {R P : PerfectMatching V} {v w : V} (hR : R.mate v = w)
+    (hP : P.mate v ≠ w) :
+    rowW (glue R _ (mate_mem_compl_pair hR) (contract R P _ (mate_mem_compl_pair hR))) =
+      (1 + Γ v w) (rowW P) := by
+  have hvw : v ≠ w := fun h ↦ R.mate_ne v (hR.trans h.symm)
+  have hR4 := Γ_add_Γ_add_Γ (P.mate_ne v).symm hP hvw
+  have hΓ : Γ (P.mate v) w = Γ v (P.mate v) + Γ v w := by
+    calc Γ (P.mate v) w = Γ (P.mate v) w + (Γ v (P.mate v) + Γ (P.mate v) w + Γ v w) := by
+          rw [hR4, add_zero]
+      _ = Γ v (P.mate v) + Γ v w + (Γ (P.mate v) w + Γ (P.mate v) w) := by abel
+      _ = Γ v (P.mate v) + Γ v w := by rw [end_add_self, add_zero]
+  have hfix : Γ v (P.mate v) (rowW P) = rowW P := by
+    rw [Γ, ρW_rowW, swap_mate_smul]
+  rw [glue_contract_compl_pair hR hP, ← ρW_rowW]
+  change Γ (P.mate v) w (rowW P) = _
+  rw [hΓ, LinearMap.add_apply, hfix, LinearMap.add_apply, Module.End.one_apply]
+
+/-- `(1 + Γ_vw) φ(P) = 0` when `vw ∈ P` (`swap_mate_smul`, ham-spin c7b3809). -/
+theorem one_add_Γ_rowW_of_mate_eq {P : PerfectMatching V} {v w : V} (hP : P.mate v = w) :
+    (1 + Γ v w) (rowW P) = 0 := by
+  rw [LinearMap.add_apply, Module.End.one_apply, ← hP, Γ, ρW_rowW, swap_mate_smul, add_self_W]
+
+/-- The restriction at an edge `vw` of `R` is adjoint to `1 + Γ_vw`:
+`⟨y_e f, y_e g⟩ = ⟨f, (1 + Γ_e) g⟩` (`fpForm`, `Γ`, ham-spin c7b3809). On fingerprints both sides
+are `0` when `vw ∈ P ∪ Q`, and otherwise `H[P/e, Q/e] = H[(Q/e) ∪ e, P]` (`H_glue`). -/
+theorem fpForm_starW_compl_pair {R : PerfectMatching V} {v w : V} (hR : R.mate v = w)
+    (hA0 : (({v, w} : Finset V)ᶜ).Nonempty) (f g : W V) :
+    fpForm (starW R _ (mate_mem_compl_pair hR) hA0 f) (starW R _ (mate_mem_compl_pair hR) hA0 g) =
+      fpForm f ((1 + Γ v w) g) := by
+  set A : Finset V := ({v, w} : Finset V)ᶜ
+  have hA := mate_mem_compl_pair hR
+  set y := starW R A hA hA0
+  have key : (fpForm (V := A)).compl₁₂ y y = (fpForm (V := V)).compl₂ (1 + Γ v w) := by
+    refine LinearMap.ext_on_range span_rowW fun P ↦ LinearMap.ext_on_range span_rowW fun Q ↦ ?_
+    simp only [LinearMap.compl₁₂_apply, LinearMap.compl₂_apply]
+    by_cases hP : P.mate v = w
+    · have h0 : y (rowW P) = 0 :=
+        starW_rowW_of_hasClosedCycle R A hA hA0 ((hasClosedCycle_compl_pair_iff hR P).mpr hP)
+      rw [h0, map_zero, LinearMap.zero_apply, ← fpForm_one_add_Γ_left,
+        one_add_Γ_rowW_of_mate_eq hP, map_zero, LinearMap.zero_apply]
+    by_cases hQ : Q.mate v = w
+    · have h0 : y (rowW Q) = 0 :=
+        starW_rowW_of_hasClosedCycle R A hA hA0 ((hasClosedCycle_compl_pair_iff hR Q).mpr hQ)
+      rw [h0, map_zero, one_add_Γ_rowW_of_mate_eq hQ, map_zero]
+    have hCP := mt (hasClosedCycle_compl_pair_iff hR P).mp hP
+    have hCQ := mt (hasClosedCycle_compl_pair_iff hR Q).mp hQ
+    rw [starW_rowW_of_not_hasClosedCycle R A hA hA0 hCP,
+      starW_rowW_of_not_hasClosedCycle R A hA hA0 hCQ, ← rowW_glue_contract_compl_pair hR hQ,
+      fpForm_rowW, fpForm_rowW, H_comm P, H_glue R P A hA hCP, H_comm]
+  exact LinearMap.congr_fun₂ key f g
+
+/-- `fpForm_starW_compl_pair` for `edgeStarW R v`: `⟨y_e f, y_e g⟩ = ⟨f, (1 + Γ_(v R(v))) g⟩`. -/
+theorem fpForm_edgeStarW (R : PerfectMatching V) (v : V) (hV : 2 < Fintype.card V) (f g : W V) :
+    fpForm (edgeStarW R v hV f) (edgeStarW R v hV g) = fpForm f ((1 + Γ v (R.mate v)) g) :=
+  fpForm_starW_compl_pair rfl _ f g
+
+/-- `y_e(φ(P)) = 0` if `e = v R(v) ∈ P`, and `y_e(φ(P)) = φ(P/e)` otherwise. -/
+theorem edgeStarW_rowW (R : PerfectMatching V) (v : V) (hV : 2 < Fintype.card V)
+    (P : PerfectMatching V) :
+    edgeStarW R v hV (rowW P) =
+      if P.mate v = R.mate v then 0 else rowW (contract R P _ (mate_mem_compl_pair rfl)) := by
+  split_ifs with h
+  · exact starW_rowW_of_hasClosedCycle R _ _ _ ((hasClosedCycle_compl_pair_iff rfl P).mpr h)
+  · exact starW_rowW_of_not_hasClosedCycle R _ _ _ (mt (hasClosedCycle_compl_pair_iff rfl P).mp h)
+
+end Restriction
+
+section ContractionSum
+
+omit [Fintype V] [DecidableEq V] in
+/-- A sum over a union `T` of `2n` vertices closed under `P`, whose terms pair along `P` to `c`. -/
+private theorem sum_eq_nsmul_of_pair {M : Type*} [AddCommMonoid M] (P : PerfectMatching V)
+    (g : V → M) (c : M) (n : ℕ) (T : Finset V) (hT : #T = 2 * n)
+    (hcl : ∀ w ∈ T, P.mate w ∈ T) (hg : ∀ w ∈ T, g w + g (P.mate w) = c) :
+    ∑ w ∈ T, g w = n • c := by
+  classical
+  induction n generalizing T with
+  | zero =>
+    obtain rfl : T = ∅ := card_eq_zero.mp (by omega)
+    rw [sum_empty, zero_smul]
+  | succ n ih =>
+    obtain ⟨w, hw⟩ : T.Nonempty := card_pos.mp (by omega)
+    have hpw : P.mate w ∈ T.erase w := mem_erase.mpr ⟨P.mate_ne w, hcl w hw⟩
+    have hT' : #((T.erase w).erase (P.mate w)) = 2 * n := by
+      rw [card_erase_of_mem hpw, card_erase_of_mem hw]
+      omega
+    have hcl' : ∀ x ∈ (T.erase w).erase (P.mate w), P.mate x ∈ (T.erase w).erase (P.mate w) := by
+      intro x hx
+      simp only [mem_erase] at hx ⊢
+      exact ⟨fun h ↦ hx.2.1 (P.mate.injective h), fun h ↦ hx.1 (by rw [← h, mate_mate]),
+        hcl x hx.2.2⟩
+    have hg' : ∀ x ∈ (T.erase w).erase (P.mate w), g x + g (P.mate x) = c :=
+      fun x hx ↦ hg x (mem_of_mem_erase (mem_of_mem_erase hx))
+    rw [← add_sum_erase T g hw, ← add_sum_erase _ g hpw, ih _ hT' hcl' hg', ← add_assoc, hg w hw,
+      succ_nsmul, add_comm c]
+
+/-- `Σ_(w ≠ v) (1 + Γ_vw) φ(P) = (m - 1) φ(P)` for `|V| = 2m`. The term `w = P(v)` is `0`, and the
+other `w` pair along `P` with `(1 + Γ_vw) + (1 + Γ_(v P(w))) = Γ_(w P(w))` (`Γ_add_Γ_add_Γ`,
+ham-spin c7b3809), which fixes `φ(P)`. -/
+theorem sum_one_add_Γ_rowW {m : ℕ} (hV : Fintype.card V = 2 * m) (v : V)
+    (P : PerfectMatching V) :
+    ∑ w ∈ univ.erase v, (1 + Γ v w) (rowW P) = ((m - 1 : ℕ) : F₂) • rowW P := by
+  have hp : P.mate v ∈ univ.erase v := mem_erase.mpr ⟨P.mate_ne v, mem_univ _⟩
+  have hT : #((univ.erase v).erase (P.mate v)) = 2 * (m - 1) := by
+    rw [card_erase_of_mem hp, card_erase_of_mem (mem_univ v), card_univ, hV]
+    omega
+  have hcl : ∀ w ∈ (univ.erase v).erase (P.mate v),
+      P.mate w ∈ (univ.erase v).erase (P.mate v) := by
+    intro w hw
+    simp only [mem_erase, mem_univ, and_true] at hw ⊢
+    exact ⟨fun h ↦ hw.2 (P.mate.injective h), fun h ↦ hw.1 (by rw [← h, mate_mate])⟩
+  have hg : ∀ w ∈ (univ.erase v).erase (P.mate v),
+      (1 + Γ v w) (rowW P) + (1 + Γ v (P.mate w)) (rowW P) = rowW P := by
+    intro w hw
+    simp only [mem_erase, mem_univ, and_true] at hw
+    have hR4 := Γ_add_Γ_add_Γ (Ne.symm hw.2) (P.mate_ne w).symm
+      (fun h ↦ hw.1 (by rw [h, mate_mate]))
+    have hfix : Γ w (P.mate w) (rowW P) = rowW P := by rw [Γ, ρW_rowW, swap_mate_smul]
+    have e : (1 + Γ v w) + (1 + Γ v (P.mate w)) = Γ w (P.mate w) := by
+      calc (1 + Γ v w) + (1 + Γ v (P.mate w)) = (1 + 1) + (Γ v w + Γ v (P.mate w)) := by abel
+        _ = Γ v w + Γ v (P.mate w) := by rw [end_add_self (1 : Module.End F₂ (W V)), zero_add]
+        _ = Γ v w + Γ v (P.mate w) + (Γ w (P.mate w) + Γ w (P.mate w)) := by
+          rw [end_add_self (Γ w (P.mate w)), add_zero]
+        _ = Γ w (P.mate w) + (Γ v w + Γ w (P.mate w) + Γ v (P.mate w)) := by abel
+        _ = Γ w (P.mate w) := by rw [hR4, add_zero]
+    rw [← LinearMap.add_apply, e, hfix]
+  rw [← add_sum_erase _ _ hp, one_add_Γ_rowW_of_mate_eq rfl, zero_add,
+    sum_eq_nsmul_of_pair P _ (rowW P) (m - 1) _ hT hcl hg, Nat.cast_smul_eq_nsmul F₂]
+
+/-- `Σ_(w ≠ v) (1 + Γ_vw) = (m - 1) · 1` on `W V` for `|V| = 2m` (`Γ`, ham-spin c7b3809), from
+`sum_one_add_Γ_rowW` on the spanning fingerprints (`span_rowW`). -/
+theorem sum_one_add_Γ {m : ℕ} (hV : Fintype.card V = 2 * m) (v : V) :
+    ∑ w ∈ univ.erase v, (1 + Γ v w) = ((m - 1 : ℕ) : F₂) • (1 : Module.End F₂ (W V)) := by
+  refine LinearMap.ext_on_range span_rowW fun P ↦ ?_
+  rw [LinearMap.sum_apply, sum_one_add_Γ_rowW hV v P, LinearMap.smul_apply, Module.End.one_apply]
+
+/-- (i) The contraction-sum identity of `results/parity-apps-contra.md` §4.3 (organize-archive
+d6e5620) in bilinear form. For `|V| = 2m`, a vertex `v` and matchings `R_w ∋ vw`,
+`Σ_(w ≠ v) ⟨y_vw f, y_vw g⟩ = (m - 1) ⟨f, g⟩` (`fpForm`, ham-spin c7b3809). It is
+`fpForm_edgeStarW` summed with `sum_one_add_Γ`. -/
+theorem sum_fpForm_edgeStarW {m : ℕ} (hV : Fintype.card V = 2 * m) (h3 : 2 < Fintype.card V)
+    (v : V) (R : V → PerfectMatching V) (hR : ∀ w ∈ univ.erase v, (R w).mate v = w)
+    (f g : W V) :
+    ∑ w ∈ univ.erase v, fpForm (edgeStarW (R w) v h3 f) (edgeStarW (R w) v h3 g) =
+      ((m - 1 : ℕ) : F₂) * fpForm f g := by
+  have e : ∀ w ∈ univ.erase v, fpForm (edgeStarW (R w) v h3 f) (edgeStarW (R w) v h3 g) =
+      fpForm f ((1 + Γ v w) g) := fun w hw ↦ by rw [fpForm_edgeStarW, hR w hw]
+  rw [sum_congr rfl e, ← map_sum, ← LinearMap.sum_apply, sum_one_add_Γ hV v, LinearMap.smul_apply,
+    Module.End.one_apply, map_smul, smul_eq_mul]
+
+/-- (i) The contraction-sum identity `Σ_x H[P/vx, R/vx] = (m - 1) H[P, R]` over `𝔽₂` of
+`results/mine-parity-apps.md` item (a) (organize-archive 1130fbd), for `|V| = 2m`. Here
+`P/vx = contract (E x) P` for any matching `E x ∋ vx` (`contract`, ham-spin c7b3809), and the
+terms with `vx ∈ P` or `vx ∈ Q` are `0`, since there `y_vx(φ(P))` or `y_vx(φ(Q))` vanishes. -/
+theorem sum_H_contract {m : ℕ} (hV : Fintype.card V = 2 * m) (hm : 2 ≤ m) (v : V)
+    (E : V → PerfectMatching V) (hE : ∀ x ∈ univ.erase v, (E x).mate v = x)
+    (P Q : PerfectMatching V) :
+    ∑ x ∈ univ.erase v, (if P.mate v = x ∨ Q.mate v = x then 0 else
+        H (contract (E x) P (({v, (E x).mate v} : Finset V)ᶜ) (mate_mem_compl_pair rfl))
+          (contract (E x) Q (({v, (E x).mate v} : Finset V)ᶜ) (mate_mem_compl_pair rfl))) =
+      ((m - 1 : ℕ) : F₂) * H P Q := by
+  have h3 : 2 < Fintype.card V := by omega
+  rw [← fpForm_rowW, ← sum_fpForm_edgeStarW hV h3 v E hE]
+  refine sum_congr rfl fun x hx ↦ ?_
+  have hx' := hE x hx
+  by_cases hP : P.mate v = x
+  · rw [ite_eq_left (Or.inl hP), edgeStarW_rowW, ite_eq_left (hP.trans hx'.symm), map_zero,
+      LinearMap.zero_apply]
+  by_cases hQ : Q.mate v = x
+  · rw [ite_eq_left (Or.inr hQ), edgeStarW_rowW _ _ _ Q, ite_eq_left (hQ.trans hx'.symm),
+      map_zero]
+  rw [ite_eq_right (not_or.mpr ⟨hP, hQ⟩), edgeStarW_rowW, edgeStarW_rowW,
+    ite_eq_right fun h ↦ hP (h.trans hx'), ite_eq_right fun h ↦ hQ (h.trans hx'), fpForm_rowW]
+
+end ContractionSum
+
+end Pairing.PerfectMatching
