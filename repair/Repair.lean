@@ -86,3 +86,6 @@ import Repair.P1FSpan
 import Repair.TriplyEven
 import Repair.MinWeight
 import Repair.TwoAdicWeight
+import Repair.LineGraphAut
+import Repair.Solids
+import Repair.AutCode

@@ -1239,3 +1239,12 @@ open Pairing PerfectMatching
 #print axioms sixteen_dvd_card_of_card_eq_fourteen
 #print axioms sixteen_dvd_card_apply_eq_one
 #print axioms sixteen_dvd_card_fpForm_eq_one
+#print axioms Pairing.LineGraphAut.exists_unique_equiv_of_iso
+#print axioms Pairing.LineGraphAut.exists_unique_perm_of_aut
+#print axioms card_diffSet_smul_le
+#print axioms finrank_matchingStar
+#print axioms exists_le_matchingStar_of_card_diffSet_le
+#print axioms exists_eq_matchingStar_of_card_diffSet_le
+#print axioms isSolid_matchingStar
+#print axioms exists_eq_ρW_of_card_diffSet_le
+#print axioms forall_exists_rowW_iff
