@@ -90,3 +90,4 @@ import Repair.LineGraphAut
 import Repair.Solids
 import Repair.AutCode
 import Repair.AutCodeSix
+import Repair.RandomFamily.Chebyshev
