@@ -371,4 +371,108 @@ theorem sum_H_contract {m : ℕ} (hV : Fintype.card V = 2 * m) (hm : 2 ≤ m) (v
 
 end ContractionSum
 
+section StarQuad
+
+/-- `Q̂(u) = Σ_(w ≠ v) q_w(y_vw(u))` of `results/parity-apps-contra.md` §4.3 (organize-archive
+d6e5620), for a family `q_w` of quadratic forms on `W (V ∖ {v, R_w(v)})` and the star restrictions
+`y_vw = edgeStarW (R w) v`. -/
+noncomputable def starQuad (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatching V)
+    (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V))) :
+    QuadraticForm F₂ (W V) :=
+  ∑ w ∈ univ.erase v, (q w).comp (edgeStarW (R w) v h3)
+
+/-- `Q̂(u) = Σ_(w ≠ v) q_w(y_vw(u))`. -/
+theorem starQuad_apply (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatching V)
+    (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V))) (u : W V) :
+    starQuad h3 v R q u = ∑ w ∈ univ.erase v, q w (edgeStarW (R w) v h3 u) := by
+  rw [starQuad, ← QuadraticMap.evalAddMonoidHom_apply, map_sum]
+  rfl
+
+/-- The polar form of `Q̂` is `Σ_(w ≠ v) ⟨y_vw f, y_vw g⟩` when every `q_w` has polar form `fpForm`
+(ham-spin c7b3809). -/
+theorem polar_starQuad (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatching V)
+    (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)))
+    (hq : ∀ w ∈ univ.erase v, QuadraticMap.polarBilin (q w) = fpForm) (f g : W V) :
+    QuadraticMap.polar (starQuad h3 v R q) f g =
+      ∑ w ∈ univ.erase v, fpForm (edgeStarW (R w) v h3 f) (edgeStarW (R w) v h3 g) := by
+  simp only [QuadraticMap.polar, starQuad_apply, ← sum_sub_distrib]
+  refine sum_congr rfl fun w hw ↦ ?_
+  rw [← hq w hw, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, map_add]
+
+/-- `polarBilin Q̂ = (m - 1) · fpForm` for `|V| = 2m` and matchings `R_w ∋ vw`, by the
+contraction-sum identity `sum_fpForm_edgeStarW`. -/
+theorem polarBilin_starQuad {m : ℕ} (hV : Fintype.card V = 2 * m) (h3 : 2 < Fintype.card V)
+    (v : V) (R : V → PerfectMatching V) (hR : ∀ w ∈ univ.erase v, (R w).mate v = w)
+    (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)))
+    (hq : ∀ w ∈ univ.erase v, QuadraticMap.polarBilin (q w) = fpForm) :
+    QuadraticMap.polarBilin (starQuad h3 v R q) = ((m - 1 : ℕ) : F₂) • fpForm :=
+  LinearMap.ext₂ fun f g ↦ by
+    rw [QuadraticMap.polarBilin_apply_apply, polar_starQuad h3 v R q hq,
+      sum_fpForm_edgeStarW hV h3 v R hR, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul]
+
+/-- `Q̂(φ(P)) = 0` when every `q_w` vanishes on fingerprints, since each `y_vw(φ(P))` is `0` or a
+fingerprint (`edgeStarW_rowW`). -/
+theorem starQuad_rowW (h3 : 2 < Fintype.card V) (v : V) (R : V → PerfectMatching V)
+    (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)))
+    (hq0 : ∀ w ∈ univ.erase v, ∀ X, q w (rowW X) = 0) (P : PerfectMatching V) :
+    starQuad h3 v R q (rowW P) = 0 := by
+  rw [starQuad_apply]
+  refine sum_eq_zero fun w hw ↦ ?_
+  rw [edgeStarW_rowW]
+  split_ifs
+  · exact QuadraticMap.map_zero _
+  · exact hq0 w hw _
+
+/-- (ii), even case, of `results/parity-apps-contra.md` §4.3 (organize-archive d6e5620). For
+`|V| = 2m` with `m` even, matchings `R_w ∋ vw` and forms `q_w` on `W (V ∖ {v, w})` with polar form
+`fpForm` vanishing on fingerprints, `Q̂ = Q` for the form `Q` of `existsUnique_quadraticForm`
+(ham-spin c7b3809). The polar form of `Q̂` is `(m - 1) fpForm = fpForm`. -/
+theorem starQuad_eq_of_even {m : ℕ} (hV : Fintype.card V = 2 * m) (h3 : 2 < Fintype.card V)
+    (heven : Even m) (v : V) (R : V → PerfectMatching V)
+    (hR : ∀ w ∈ univ.erase v, (R w).mate v = w)
+    (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)))
+    (hq : ∀ w ∈ univ.erase v, QuadraticMap.polarBilin (q w) = fpForm)
+    (hq0 : ∀ w ∈ univ.erase v, ∀ X, q w (rowW X) = 0) {Q : QuadraticForm F₂ (W V)}
+    (hQ : QuadraticMap.polarBilin Q = fpForm) (hQ0 : ∀ P, Q (rowW P) = 0) :
+    starQuad h3 v R q = Q := by
+  have h1 : ((m - 1 : ℕ) : F₂) = 1 := by
+    obtain ⟨k, rfl⟩ := heven
+    exact ZMod.natCast_eq_one_iff_odd.mpr ⟨k - 1, by omega⟩
+  refine quadraticForm_eq_of_polarBilin ?_ hQ (starQuad_rowW h3 v R q hq0) hQ0
+  rw [polarBilin_starQuad hV h3 v R hR q hq, h1, one_smul]
+
+/-- (ii), odd case, of `results/parity-apps-contra.md` §4.3 (organize-archive d6e5620). For
+`|V| = 2m` with `m` odd and `q_w` as in `starQuad_eq_of_even`, `Q̂ = 0`. Its polar form is
+`(m - 1) fpForm = 0`, so `Q̂` is additive, and it vanishes on the spanning fingerprints. -/
+theorem starQuad_eq_zero_of_odd {m : ℕ} (hV : Fintype.card V = 2 * m) (h3 : 2 < Fintype.card V)
+    (hodd : Odd m) (v : V) (R : V → PerfectMatching V)
+    (hR : ∀ w ∈ univ.erase v, (R w).mate v = w)
+    (q : ∀ w, QuadraticForm F₂ (W (({v, (R w).mate v} : Finset V)ᶜ : Finset V)))
+    (hq : ∀ w ∈ univ.erase v, QuadraticMap.polarBilin (q w) = fpForm)
+    (hq0 : ∀ w ∈ univ.erase v, ∀ X, q w (rowW X) = 0) :
+    starQuad h3 v R q = 0 := by
+  have h0 : ((m - 1 : ℕ) : F₂) = 0 := by
+    obtain ⟨k, rfl⟩ := hodd
+    exact ZMod.natCast_eq_zero_iff_even.mpr ⟨k, by omega⟩
+  have hpol := polarBilin_starQuad hV h3 v R hR q hq
+  rw [h0, zero_smul] at hpol
+  have hadd : ∀ f g : W V, starQuad h3 v R q (f + g) = starQuad h3 v R q f + starQuad h3 v R q g :=
+    fun f g ↦ by
+      rw [QuadraticMap.map_add (starQuad h3 v R q) f g, ← QuadraticMap.polarBilin_apply_apply, hpol,
+        LinearMap.zero_apply, LinearMap.zero_apply, add_zero]
+  ext u
+  rw [zero_apply]
+  have hu : u ∈ Submodule.span F₂ (Set.range (rowW (V := V))) := by
+    rw [span_rowW]
+    exact Submodule.mem_top
+  induction hu using Submodule.span_induction with
+  | mem f hf =>
+    obtain ⟨P, rfl⟩ := hf
+    exact starQuad_rowW h3 v R q hq0 P
+  | zero => exact QuadraticMap.map_zero _
+  | add f g _ _ hf hg => rw [hadd, hf, hg, add_zero]
+  | smul c f _ hf => rw [QuadraticMap.map_smul, hf, smul_zero]
+
+end StarQuad
+
 end Pairing.PerfectMatching
