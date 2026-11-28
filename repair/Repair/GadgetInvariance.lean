@@ -6,9 +6,9 @@ import Repair.RandomFamily.RepairBound
 # The repair radius depends on the gadget only up to `6`
 
 Paper II, Definition `def:repair` and §1.2 (`subsec:repair`, `paper/main.tex`, ham_pairings
-760493d), with the gadget-invariance remark of item 3 of the author's feedback
-(`ham-paper-drafting/ham_pairings_paper_feedback.md`, not committed yet). For a class `𝒵` of
-perfect matchings of `V_m`, the gadget-free covering radius of Ku and Aw is
+760493d), and the gadget-invariance remark of `paper/main_draft_v2.tex` (ham_pairings
+760493d), which is Lemma 1 of `results/family-gadget-contra.md` §1 (organize-archive 4f654aa).
+For a class `𝒵` of perfect matchings of `V_m`, the gadget-free covering radius of Aw and Ku is
 `R(𝒵) = max_M min_{P ∈ 𝒵} |M ∖ P|` over all perfect matchings `M` of `V_m`.
 
 * `PerfectMatching.matchDist P M` : `|M ∖ P|`, the edges of `M` that are not edges of `P`, through

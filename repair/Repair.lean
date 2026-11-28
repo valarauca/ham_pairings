@@ -91,3 +91,8 @@ import Repair.Solids
 import Repair.AutCode
 import Repair.AutCodeSix
 import Repair.RandomFamily.Chebyshev
+import Repair.SmallCases
+import Repair.ThirteenCap
+import Repair.GadgetInvariance
+import Repair.Chord
+import Repair.Cells
