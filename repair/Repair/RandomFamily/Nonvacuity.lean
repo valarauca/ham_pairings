@@ -22,11 +22,14 @@ On the small side `jointCount_div_psiK_sq_le` gives `1 + δ ≤ 27/16`. On the l
 * `sum_sq_delta_eq` : `∑_Q δ(P, Q)² = N · cGen P`, so `cGen` of
   `repair/Repair/PairVariance.lean` (main 27c43f7) is
   `E δ²` (`q-second-moment-extend.md` §3, Lemma 2, the identification).
-* `card_emptyFamilies_le_of_cGen` (Theorem 1, explicit form) : if `cGen B ≤ c/m²` for every
-  `B`, then `P(Z(M) = ∅) ≤ C(n, 2)[a²(1 + 11a/16)^(n-2) c/m² + (1 - p)^(-n) 4^m /
-  (m + 1)^⌊m/2⌋]` for `m ≥ 2`, `n ≥ 2`.
-* `card_emptyFamilies_le_hundred` : at `n = 2m - 1` and `m ≥ 100`,
-  `P(Z(M) = ∅) ≤ (7c + 1/100)/m²`.
+* `relVar` : `η = N^(-2) ∑_(P,Q) (x^n - 1 - n(x - 1))` with `x = pairX P Q`, the bound on
+  `P(Z(M) = ∅)` of `card_emptyFamilies_le`. It is `Var|Z|/(E|Z|)²`.
+* `relVar_le_of_cGen` (Theorem 1, explicit form) : if `cGen B ≤ c/m²` for every `B`, then
+  `η ≤ C(n, 2)[a²(1 + 11a/16)^(n-2) c/m² + (1 - p)^(-n) 4^m / (m + 1)^⌊m/2⌋]` for `m ≥ 2`,
+  `n ≥ 2`.
+* `relVar_le_hundred` : at `n = 2m - 1` and `m ≥ 100`, `η ≤ (7c + 1/100)/m²`.
+* `card_emptyFamilies_le_of_cGen`, `card_emptyFamilies_le_hundred` : the same two bounds on
+  `P(Z(M) = ∅)`, by `card_emptyFamilies_le`.
 * `nonvacuity_corollaryAPrime` (C2 with Theorem A′) : at `n = 2m - 1`, `m ≥ 100` and
   `K ≤ K_m`, at least a fraction `1 - m^(-3/2) - (7c + 1/100)/m²` of the families have
   `Z(M) ≠ ∅` and `¬RepairBoundFor (zeroStates M) G K` at every six-vertex gadget `G`.
@@ -144,6 +147,14 @@ end Tail
 
 section Main
 
+/-- `η = N^(-2) ∑_(P,Q) (x^n - 1 - n(x - 1))` with `x = pairX P Q`, the quantity of
+`card_emptyFamilies_le`. It is `Var|Z|/(E|Z|)²` (`sum_sq_sub_meanZeroStates` of
+`repair/Repair/RandomFamily/Chebyshev.lean`, main cb5c720), the `η` of `lem:second` and
+`prop:nonvac` (`wt-pairings-paper/paper/main.tex`, 9e9f998). -/
+noncomputable def relVar (m : ℕ) [NeZero m] (n : ℕ) : ℝ :=
+  (∑ P : PerfectMatching (Vertex m), ∑ Q, (pairX P Q ^ n - 1 - n * (pairX P Q - 1))) /
+    (Nat.doubleFactorial (2 * m - 1) : ℝ) ^ 2
+
 variable {m : ℕ} [NeZero m]
 
 /-- `∑_A h(R, A) h(A, B) = J(B, R)`. -/
@@ -258,29 +269,25 @@ theorem pairX_sub_one (hm : 2 ≤ m) (P Q : PerfectMatching (Vertex m)) :
   field_simp
   ring
 
-/-- **Theorem 1, explicit conditional form** (`q-second-moment-extend.md` §6, af8925f; with the
-Cauchy–Schwarz repair of `q-second-moment-factcheck-contra.md` §1 built in, since the bound below
-uses `E δ²` only through `cGen`). Let `m ≥ 2`, `n = |ι| ≥ 2`, `p = pHam m`, `a = (p/(1 - p))²`,
-and suppose `cGen B ≤ c/m²` for every `B` (Lemma 2, an input here). Then the fraction of
-families `M : ι → PerfectMatching (Vertex m)` with `Z(M) = ∅` is at most
-`C(n, 2) [a² (1 + 11a/16)^(n-2) c/m² + (1 - p)^(-n) 4^m / (m + 1)^⌊m/2⌋]`.
+/-- **The bound on `η` of Theorem 1, explicit conditional form** (`q-second-moment-extend.md` §6,
+af8925f). Let `m ≥ 2`, `n ≥ 2`, `p = pHam m`, `a = (p/(1 - p))²`, and suppose `cGen B ≤ c/m²`
+for every `B`. Then
+`η ≤ C(n, 2) [a² (1 + 11a/16)^(n-2) c/m² + (1 - p)^(-n) 4^m / (m + 1)^⌊m/2⌋]`.
 
 The pairs `(P, Q)` sharing fewer than `⌊m/2⌋` edges have `1 + δ ≤ 27/16` by
 `jointCount_div_psiK_sq_le`, so Lemma 1 bounds their term by `C(n, 2) (1 + 11a/16)^(n-2) a² δ²`.
 The other pairs have `x ≤ 1/(1 - p)`, and there are at most `N 4^m (2m - 2⌊m/2⌋ - 1)‼` of them
 by `card_agree_ge_le`. -/
-theorem card_emptyFamilies_le_of_cGen (hm : 2 ≤ m) (ι : Type*) [Fintype ι] [DecidableEq ι]
-    (hn : 2 ≤ Fintype.card ι) {c : ℝ}
+theorem relVar_le_of_cGen (hm : 2 ≤ m) {n : ℕ} (hn : 2 ≤ n) {c : ℝ}
     (hc : ∀ B : PerfectMatching (Vertex m), cGen B ≤ c / m ^ 2) :
-    (#{M : ι → PerfectMatching (Vertex m) | zeroStates M = ∅} : ℝ) ≤
-      (Fintype.card (ι → PerfectMatching (Vertex m)) : ℝ) *
-        ((Fintype.card ι : ℝ) * (Fintype.card ι - 1) / 2 *
-          ((pHam m / (1 - pHam m)) ^ 4 *
-              (1 + 11 / 16 * (pHam m / (1 - pHam m)) ^ 2) ^ (Fintype.card ι - 2) * (c / m ^ 2) +
-            (1 / (1 - pHam m)) ^ Fintype.card ι * 4 ^ m / ((m : ℝ) + 1) ^ (m / 2))) := by
-  refine (card_emptyFamilies_le hm ι).trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
-  obtain ⟨k, hk⟩ : ∃ k, Fintype.card ι = k + 2 := ⟨_, (Nat.sub_add_cancel hn).symm⟩
-  rw [hk, show k + 2 - 2 = k by omega]
+    relVar m n ≤
+      (n : ℝ) * (n - 1) / 2 *
+        ((pHam m / (1 - pHam m)) ^ 4 *
+            (1 + 11 / 16 * (pHam m / (1 - pHam m)) ^ 2) ^ (n - 2) * (c / m ^ 2) +
+          (1 / (1 - pHam m)) ^ n * 4 ^ m / ((m : ℝ) + 1) ^ (m / 2)) := by
+  unfold relVar
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨_, (Nat.sub_add_cancel hn).symm⟩
+  rw [show k + 2 - 2 = k by omega]
   set N : ℝ := ((Nat.doubleFactorial (2 * m - 1) : ℕ) : ℝ) with hN
   set D : ℝ := ((2 ^ (m - 1) * (m - 1).factorial : ℕ) : ℝ) with hD
   have hlt : D < N := by
@@ -464,6 +471,25 @@ theorem card_emptyFamilies_le_of_cGen (hm : 2 ≤ m) (ι : Type*) [Fintype ι] [
         push_cast
         ring
 
+/-- **Theorem 1, explicit conditional form** (`q-second-moment-extend.md` §6, af8925f; with the
+Cauchy–Schwarz repair of `q-second-moment-factcheck-contra.md` §1 built in, since the bound below
+uses `E δ²` only through `cGen`). Let `m ≥ 2`, `n = |ι| ≥ 2`, `p = pHam m`, `a = (p/(1 - p))²`,
+and suppose `cGen B ≤ c/m²` for every `B` (Lemma 2, an input here). Then the fraction of
+families `M : ι → PerfectMatching (Vertex m)` with `Z(M) = ∅` is at most
+`C(n, 2) [a² (1 + 11a/16)^(n-2) c/m² + (1 - p)^(-n) 4^m / (m + 1)^⌊m/2⌋]`. It is
+`card_emptyFamilies_le` with the bound `relVar_le_of_cGen` on `η`. -/
+theorem card_emptyFamilies_le_of_cGen (hm : 2 ≤ m) (ι : Type*) [Fintype ι] [DecidableEq ι]
+    (hn : 2 ≤ Fintype.card ι) {c : ℝ}
+    (hc : ∀ B : PerfectMatching (Vertex m), cGen B ≤ c / m ^ 2) :
+    (#{M : ι → PerfectMatching (Vertex m) | zeroStates M = ∅} : ℝ) ≤
+      (Fintype.card (ι → PerfectMatching (Vertex m)) : ℝ) *
+        ((Fintype.card ι : ℝ) * (Fintype.card ι - 1) / 2 *
+          ((pHam m / (1 - pHam m)) ^ 4 *
+              (1 + 11 / 16 * (pHam m / (1 - pHam m)) ^ 2) ^ (Fintype.card ι - 2) * (c / m ^ 2) +
+            (1 / (1 - pHam m)) ^ Fintype.card ι * 4 ^ m / ((m : ℝ) + 1) ^ (m / 2))) :=
+  (card_emptyFamilies_le hm ι).trans
+    (mul_le_mul_of_nonneg_left (relVar_le_of_cGen hm hn hc) (Nat.cast_nonneg _))
+
 end Main
 
 section Numeric
@@ -549,24 +575,19 @@ theorem cGen_nonneg (B : PerfectMatching (Vertex m)) : 0 ≤ cGen B := by
     exact sum_nonneg fun _ _ ↦ sq_nonneg _
   exact nonneg_of_mul_nonneg_right (by linarith) hN
 
-/-- **Theorem 1 with explicit constants** (`q-second-moment-extend.md` §6 and §8, C1, af8925f).
-Let `m ≥ 100`, `|ι| = 2m - 1`, and suppose `cGen B ≤ c/m²` for every perfect matching `B` of
-`V_m` (Lemma 2 of the extend gives this with `c ≈ 1/8`, through spherical functions that are not
-formalized). Then at most a fraction `(7c + 1/100)/m²` of the families
-`M : ι → PerfectMatching (Vertex m)` have no zero state. The constant `7` is
-`C(n, 2) a² e^(11na/16)` with `na ≤ 1.911`, and `1/100` absorbs the pairs sharing at least
-`⌊m/2⌋` edges. -/
-theorem card_emptyFamilies_le_hundred (hm : 100 ≤ m) (ι : Type*) [Fintype ι] [DecidableEq ι]
-    (hι : Fintype.card ι = 2 * m - 1) {c : ℝ}
+/-- **The bound on `η` with explicit constants** (`q-second-moment-extend.md` §6 and §8, C1,
+af8925f; `prop:nonvac` of `wt-pairings-paper/paper/main.tex`, 9e9f998). Let `m ≥ 100` and
+suppose `cGen B ≤ c/m²` for every perfect matching `B` of `V_m`. Then `η ≤ (7c + 1/100)/m²` at
+`n = 2m - 1`. The constant `7` is `C(n, 2) a² e^(11na/16)` with `na ≤ 1.911`, and `1/100`
+absorbs the pairs sharing at least `⌊m/2⌋` edges. -/
+theorem relVar_le_hundred (hm : 100 ≤ m) {c : ℝ}
     (hc : ∀ B : PerfectMatching (Vertex m), cGen B ≤ c / m ^ 2) :
-    (#{M : ι → PerfectMatching (Vertex m) | zeroStates M = ∅} : ℝ) ≤
-      (Fintype.card (ι → PerfectMatching (Vertex m)) : ℝ) * ((7 * c + 1 / 100) / m ^ 2) := by
+    relVar m (2 * m - 1) ≤ (7 * c + 1 / 100) / m ^ 2 := by
   have hm' : (100 : ℝ) ≤ m := by exact_mod_cast hm
   have hm0 : (0 : ℝ) < m := by linarith
   have hc0 : 0 ≤ c / m ^ 2 := (cGen_nonneg (factor m 0)).trans (hc _)
-  refine (card_emptyFamilies_le_of_cGen (by omega) ι (by omega) hc).trans
-    (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
-  rw [hι, show 2 * m - 1 - 2 = 2 * m - 3 by omega]
+  refine (relVar_le_of_cGen (by omega) (by omega) hc).trans ?_
+  rw [show 2 * m - 1 - 2 = 2 * m - 3 by omega]
   have hnr : ((2 * m - 1 : ℕ) : ℝ) = 2 * m - 1 := by
     rw [Nat.cast_sub (by omega)]
     push_cast
@@ -654,6 +675,22 @@ theorem card_emptyFamilies_le_hundred (hm : 100 ≤ m) (ι : Type*) [Fintype ι]
   rw [mul_add]
   calc _ ≤ 7 * (c / m ^ 2) + 1 / 100 / m ^ 2 := by linarith
     _ = (7 * c + 1 / 100) / m ^ 2 := by ring
+
+/-- **Theorem 1 with explicit constants** (`q-second-moment-extend.md` §6 and §8, C1, af8925f).
+Let `m ≥ 100`, `|ι| = 2m - 1`, and suppose `cGen B ≤ c/m²` for every perfect matching `B` of
+`V_m` (Lemma 2 of the extend gives this with `c ≈ 1/8`, through spherical functions that are not
+formalized). Then at most a fraction `(7c + 1/100)/m²` of the families
+`M : ι → PerfectMatching (Vertex m)` have no zero state. It is `card_emptyFamilies_le` with
+the bound `relVar_le_hundred` on `η`. -/
+theorem card_emptyFamilies_le_hundred (hm : 100 ≤ m) (ι : Type*) [Fintype ι] [DecidableEq ι]
+    (hι : Fintype.card ι = 2 * m - 1) {c : ℝ}
+    (hc : ∀ B : PerfectMatching (Vertex m), cGen B ≤ c / m ^ 2) :
+    (#{M : ι → PerfectMatching (Vertex m) | zeroStates M = ∅} : ℝ) ≤
+      (Fintype.card (ι → PerfectMatching (Vertex m)) : ℝ) * ((7 * c + 1 / 100) / m ^ 2) := by
+  have h := relVar_le_hundred hm hc
+  rw [← hι] at h
+  exact (card_emptyFamilies_le (by omega) ι).trans
+    (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _))
 
 /-- **C1, nonvacuity** (`q-second-moment-extend.md` §8, C1, af8925f). Under the hypotheses of
 `card_emptyFamilies_le_hundred`, at least a fraction `1 - (7c + 1/100)/m²` of the families

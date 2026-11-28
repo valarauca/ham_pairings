@@ -343,3 +343,28 @@ statement and takes its closed component from `PM.mem_of_reachable_of_mate_mem`.
 No endpoint was removed or changed. After the merge of main `9e0b81a` there are 1024 endpoints,
 984 on `[propext, Classical.choice, Quot.sound]` and 40 on fewer axioms, both at the `fe1f6bf`
 pin (before this subsection's commit) and against `spin-shrink` 5ecf8a5 (after it).
+
+## Variance bound proved once (branch `dedup`)
+
+From main `cb5c720`. Every "last old form" is at main `cb5c720`. The bound on
+`η = Var|Z|/(E|Z|)²` was proved twice, once inside the two `P(Z = ∅)` theorems of
+`Nonvacuity.lean` and once, copied, in `Chebyshev.lean`. It is now proved once in
+`Nonvacuity.lean`.
+
+### Moved (same full name)
+
+| name | old location | new location | last old form |
+|---|---|---|---|
+| `RRC.RandomFamily.relVar`, `RRC.RandomFamily.relVar_le_of_cGen`, `RRC.RandomFamily.relVar_le_hundred` | `repair/Repair/RandomFamily/Chebyshev.lean` | `repair/Repair/RandomFamily/Nonvacuity.lean` | `cb5c720:repair/Repair/RandomFamily/Chebyshev.lean:141`, `:267`, `:465` |
+
+### Same statement, new proof
+
+| name | now proved from | location | last old proof |
+|---|---|---|---|
+| `RRC.RandomFamily.card_emptyFamilies_le_of_cGen` | `RRC.RandomFamily.card_emptyFamilies_le`, `RRC.RandomFamily.relVar_le_of_cGen` | `repair/Repair/RandomFamily/Nonvacuity.lean` | `cb5c720:repair/Repair/RandomFamily/Nonvacuity.lean:272` |
+| `RRC.RandomFamily.card_emptyFamilies_le_hundred` | `RRC.RandomFamily.card_emptyFamilies_le`, `RRC.RandomFamily.relVar_le_hundred` | `repair/Repair/RandomFamily/Nonvacuity.lean` | `cb5c720:repair/Repair/RandomFamily/Nonvacuity.lean:559` |
+
+### AxiomCheck
+
+No endpoint was removed or changed. There are 1268 endpoints, 1216 on
+`[propext, Classical.choice, Quot.sound]` and 52 on fewer axioms.
